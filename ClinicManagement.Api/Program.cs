@@ -23,6 +23,7 @@ builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
 
 // One error format for the whole API: ProblemDetails + traceId
 builder.Services.AddProblemDetails(o =>

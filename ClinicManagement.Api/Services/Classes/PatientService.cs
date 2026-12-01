@@ -1,0 +1,55 @@
+using ClinicManagement.Api.DTOs.Patients;
+using ClinicManagement.Api.Entities;
+using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.Mappings;
+using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Services.Interfaces;
+
+namespace ClinicManagement.Api.Services.Classes;
+
+// The generic repository has every query Patients needs, so no specific repository.
+public class PatientService(IGenericRepository<Patient> patients) : IPatientService
+{
+    public async Task<IEnumerable<PatientDto>> GetAllAsync(CancellationToken ct = default)
+        => (await patients.GetAllAsync(ct)).OrderBy(p => p.FullName).Select(p => p.ToDto());
+
+    public async Task<PatientDto?> GetByIdAsync(int id, CancellationToken ct = default)
+        => (await patients.GetByIdAsync(id, ct))?.ToDto();
+
+    public async Task<PatientDto> CreateAsync(CreatePatientDto dto, CancellationToken ct = default)
+    {
+        await EnsureUniquePhoneAsync(dto.Phone, excludeId: null, ct);
+
+        var patient = dto.ToEntity();
+        await patients.AddAsync(patient, ct);
+        return patient.ToDto();
+    }
+
+    public async Task<bool> UpdateAsync(int id, UpdatePatientDto dto, CancellationToken ct = default)
+    {
+        var patient = await patients.GetByIdAsync(id, ct);
+        if (patient is null) return false;
+
+        await EnsureUniquePhoneAsync(dto.Phone, excludeId: id, ct);
+
+        patient.UpdateFrom(dto);
+        await patients.UpdateAsync(patient, ct);
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var patient = await patients.GetByIdAsync(id, ct);
+        if (patient is null) return false;
+
+        await patients.DeleteAsync(patient, ct);
+        return true;
+    }
+
+    // BR-8: a patient's phone number is unique.
+    private async Task EnsureUniquePhoneAsync(string phone, int? excludeId, CancellationToken ct)
+    {
+        if (await patients.AnyAsync(p => p.Phone == phone && p.Id != excludeId, ct))
+            throw new ConflictException($"A patient with the phone '{phone}' already exists.");
+    }
+}
