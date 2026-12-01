@@ -1,0 +1,36 @@
+using ClinicManagement.Api.DTOs.Clinics;
+using ClinicManagement.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ClinicManagement.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ClinicsController(IClinicService clinicService) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ClinicDto>>> GetAll(CancellationToken ct)
+        => Ok(await clinicService.GetAllAsync(ct));
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ClinicDto>> GetById(int id, CancellationToken ct)
+    {
+        var clinic = await clinicService.GetByIdAsync(id, ct);
+        return clinic is null ? NotFound() : Ok(clinic);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
+    {
+        var clinic = await clinicService.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
+        => await clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        => await clinicService.DeleteAsync(id, ct) ? NoContent() : NotFound();
+}

@@ -1,0 +1,7 @@
+[
+  { "name": "Cardiology", "specialty": "Heart and blood vessels", "location": "Building A, Floor 3", "phone": "0223456701" },
+  { "name": "Pediatrics", "specialty": "Children's health", "location": "Building A, Floor 1", "phone": "0223456702" },
+  { "name": "Dermatology", "specialty": "Skin, hair and nails", "location": "Building B, Floor 2", "phone": "0223456703" },
+  { "name": "Orthopedics", "specialty": "Bones and joints", "location": "Building B, Floor 1", "phone": "0223456704" },
+  { "name": "Dentistry", "specialty": "Teeth and gums", "location": "Building C, Floor 1", "phone": "0223456705" }
+]
