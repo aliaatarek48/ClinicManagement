@@ -31,6 +31,16 @@ public class ClinicService(IGenericRepository<Clinic> clinics) : IClinicService
         return true;
     }
 
+    public async Task<bool> ChangeStatusAsync(int id, UpdateClinicStatusDto dto, CancellationToken ct = default)
+    {
+        var clinic = await clinics.GetByIdAsync(id, ct);
+        if (clinic is null) return false;
+
+        clinic.IsActive = dto.IsActive;
+        await clinics.UpdateAsync(clinic, ct);
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {
         var clinic = await clinics.GetByIdAsync(id, ct);

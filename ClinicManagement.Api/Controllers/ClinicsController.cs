@@ -30,6 +30,11 @@ public class ClinicsController(IClinicService clinicService) : ControllerBase
     public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         => await clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
 
+    // PATCH: we change one field of the clinic, not the whole resource.
+    [HttpPatch("{id:int}/status")]
+    public async Task<IActionResult> ChangeStatus(int id, UpdateClinicStatusDto dto, CancellationToken ct)
+        => await clinicService.ChangeStatusAsync(id, dto, ct) ? NoContent() : NotFound();
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
         => await clinicService.DeleteAsync(id, ct) ? NoContent() : NotFound();

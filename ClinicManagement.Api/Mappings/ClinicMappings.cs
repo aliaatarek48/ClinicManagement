@@ -6,7 +6,7 @@ namespace ClinicManagement.Api.Mappings;
 public static class ClinicMappings
 {
     public static ClinicDto ToDto(this Clinic clinic)
-        => new(clinic.Id, clinic.Name, clinic.Specialty, clinic.Location, clinic.Phone);
+        => new(clinic.Id, clinic.Name, clinic.Specialty, clinic.Location, clinic.Phone, clinic.IsActive);
 
     public static Clinic ToEntity(this CreateClinicDto dto) => new()
     {
