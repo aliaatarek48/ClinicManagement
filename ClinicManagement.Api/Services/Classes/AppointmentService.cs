@@ -11,7 +11,9 @@ namespace ClinicManagement.Api.Services.Classes;
 public class AppointmentService(
     IAppointmentRepository appointments,
     IDoctorRepository doctors,
-    IGenericRepository<Patient> patients) : IAppointmentService
+    IGenericRepository<Patient> patients,
+    IHolidayService holidays,
+    ILogger<AppointmentService> logger) : IAppointmentService
 {
     public async Task<IEnumerable<AppointmentDto>> SearchAsync(AppointmentQueryParameters query, CancellationToken ct = default)
         => (await appointments.SearchAsync(query.DoctorId, query.Date, ct)).Select(a => a.ToDto());
@@ -29,17 +31,23 @@ public class AppointmentService(
             throw new BadRequestException($"Patient {dto.PatientId} does not exist.");
 
         if (!doctor.Clinic.IsActive)                                                          // BR-3
-            throw new ConflictException($"Clinic '{doctor.Clinic.Name}' is inactive and can't take new bookings.");
+            Reject($"Clinic '{doctor.Clinic.Name}' is inactive and can't take new bookings.", dto);
+
+        if (await holidays.IsPublicHolidayAsync(DateOnly.FromDateTime(dto.StartTime), ct))    // BR-14
+            Reject("The clinic is closed on public holidays.", dto);
 
         var end = dto.StartTime.AddMinutes(dto.DurationMinutes);
         if (await appointments.HasDoctorOverlapAsync(dto.DoctorId, dto.StartTime, end, ct))   // BR-12
-            throw new ConflictException("The doctor already has an appointment at this time.");
+            Reject("The doctor already has an appointment at this time.", dto);
 
         if (await appointments.HasPatientOverlapAsync(dto.PatientId, dto.StartTime, end, ct)) // BR-13
-            throw new ConflictException("The patient already has an appointment at this time.");
+            Reject("The patient already has an appointment at this time.", dto);
 
         var appointment = dto.ToEntity();
         await appointments.AddAsync(appointment, ct);
+
+        logger.LogInformation("Appointment {AppointmentId} booked for patient {PatientId} with doctor {DoctorId} at {StartTime}",
+            appointment.Id, appointment.PatientId, appointment.DoctorId, appointment.StartTime);
 
         return (await appointments.GetByIdWithDetailsAsync(appointment.Id, ct))!.ToDto();
     }
@@ -58,6 +66,16 @@ public class AppointmentService(
 
         appointment.Status = AppointmentStatus.Cancelled;
         await appointments.UpdateAsync(appointment, ct);
+
+        logger.LogInformation("Appointment {AppointmentId} cancelled", id);
         return true;
+    }
+
+    // Logs the rejected booking as a Warning, then throws the 409.
+    private void Reject(string reason, CreateAppointmentDto dto)
+    {
+        logger.LogWarning("Booking rejected for patient {PatientId} with doctor {DoctorId} at {StartTime}: {Reason}",
+            dto.PatientId, dto.DoctorId, dto.StartTime, reason);
+        throw new ConflictException(reason);
     }
 }

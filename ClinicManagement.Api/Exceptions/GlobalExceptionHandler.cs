@@ -4,10 +4,17 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace ClinicManagement.Api.Exceptions;
 
-public class GlobalExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
+public class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService,
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
     {
+        // Broken business rules are expected; anything else is a bug and goes to the log with its traceId.
+        if (exception is not AppException)
+            logger.LogError(exception, "Unhandled exception for {Method} {Path} (traceId {TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+
         var problem = exception is AppException app
             ? new ProblemDetails
             {
