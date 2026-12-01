@@ -1,5 +1,6 @@
 using ClinicManagement.Api.DTOs.Auth;
 using ClinicManagement.Api.Entities.Identity;
+using ClinicManagement.Api.Extensions;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
 using FluentValidation;
@@ -25,6 +26,11 @@ public class AuthController(
 
         return Ok(await authService.LoginAsync(dto));
     }
+
+    // Any signed-in user: who does this token belong to?
+    [Authorize]
+    [HttpGet("me")]
+    public ActionResult<CurrentUserDto> Me() => Ok(User.ToCurrentUser());
 
     // No public sign-up: only an Admin creates staff accounts.
     [Authorize(Roles = AppRoles.Admin)]
