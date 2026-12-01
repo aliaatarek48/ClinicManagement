@@ -1,3 +1,4 @@
+using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.DTOs.Patients;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
@@ -22,6 +23,13 @@ public class PatientsController(
     {
         var patient = await patientService.GetByIdAsync(id, ct);
         return patient is null ? NotFound() : Ok(patient);
+    }
+
+    [HttpGet("{id:int}/appointments")]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAppointments(int id, CancellationToken ct)
+    {
+        var appointments = await patientService.GetAppointmentsAsync(id, ct);
+        return appointments is null ? NotFound() : Ok(appointments);
     }
 
     [HttpPost]

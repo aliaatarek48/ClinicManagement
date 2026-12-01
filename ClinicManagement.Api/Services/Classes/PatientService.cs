@@ -1,3 +1,4 @@
+using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.DTOs.Patients;
 using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Exceptions;
@@ -8,13 +9,22 @@ using ClinicManagement.Api.Services.Interfaces;
 namespace ClinicManagement.Api.Services.Classes;
 
 // The generic repository has every query Patients needs, so no specific repository.
-public class PatientService(IGenericRepository<Patient> patients) : IPatientService
+public class PatientService(IGenericRepository<Patient> patients, IAppointmentRepository appointments) : IPatientService
 {
     public async Task<IEnumerable<PatientDto>> GetAllAsync(CancellationToken ct = default)
         => (await patients.GetAllAsync(ct)).OrderBy(p => p.FullName).Select(p => p.ToDto());
 
     public async Task<PatientDto?> GetByIdAsync(int id, CancellationToken ct = default)
         => (await patients.GetByIdAsync(id, ct))?.ToDto();
+
+    // null = the patient in the URL doesn't exist (404).
+    public async Task<IEnumerable<AppointmentDto>?> GetAppointmentsAsync(int id, CancellationToken ct = default)
+    {
+        if (!await patients.AnyAsync(p => p.Id == id, ct))
+            return null;
+
+        return (await appointments.GetByPatientAsync(id, ct)).Select(a => a.ToDto());
+    }
 
     public async Task<PatientDto> CreateAsync(CreatePatientDto dto, CancellationToken ct = default)
     {
@@ -41,6 +51,9 @@ public class PatientService(IGenericRepository<Patient> patients) : IPatientServ
     {
         var patient = await patients.GetByIdAsync(id, ct);
         if (patient is null) return false;
+
+        if (await appointments.AnyAsync(a => a.PatientId == id, ct))                     // BR-9
+            throw new ConflictException("The patient has appointments, so the record is kept as history.");
 
         await patients.DeleteAsync(patient, ct);
         return true;

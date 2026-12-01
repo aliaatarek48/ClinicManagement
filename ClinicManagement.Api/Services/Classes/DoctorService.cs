@@ -7,7 +7,10 @@ using ClinicManagement.Api.Services.Interfaces;
 
 namespace ClinicManagement.Api.Services.Classes;
 
-public class DoctorService(IDoctorRepository doctors, IGenericRepository<Clinic> clinics) : IDoctorService
+public class DoctorService(
+    IDoctorRepository doctors,
+    IGenericRepository<Clinic> clinics,
+    IAppointmentRepository appointments) : IDoctorService
 {
     public async Task<IEnumerable<DoctorDto>> GetAllAsync(CancellationToken ct = default)
         => (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToDto());
@@ -54,6 +57,12 @@ public class DoctorService(IDoctorRepository doctors, IGenericRepository<Clinic>
     {
         var doctor = await doctors.GetByIdAsync(id, ct);
         if (doctor is null) return false;
+
+        if (await appointments.HasUpcomingForDoctorAsync(id, DateTime.Now, ct))        // BR-6
+            throw new ConflictException("The doctor has upcoming appointments and can't be removed.");
+
+        if (await appointments.AnyAsync(a => a.DoctorId == id, ct))
+            throw new ConflictException("The doctor has past appointments that are kept as history.");
 
         await doctors.DeleteAsync(doctor, ct);
         return true;

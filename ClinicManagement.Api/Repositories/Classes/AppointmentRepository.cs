@@ -16,6 +16,26 @@ public class AppointmentRepository(ClinicDbContext dbContext)
                           && a.StartTime < end
                           && start < a.EndTime, ct);
 
+    // BR-13: the same overlap rule, for the patient.
+    public Task<bool> HasPatientOverlapAsync(int patientId, DateTime start, DateTime end, CancellationToken ct = default)
+        => Set.AnyAsync(a => a.PatientId == patientId
+                          && a.Status == AppointmentStatus.Scheduled
+                          && a.StartTime < end
+                          && start < a.EndTime, ct);
+
+    // FR-P6: past and upcoming, newest first.
+    public async Task<IEnumerable<Appointment>> GetByPatientAsync(int patientId, CancellationToken ct = default)
+        => await WithDetails().AsNoTracking()
+                              .Where(a => a.PatientId == patientId)
+                              .OrderByDescending(a => a.StartTime)
+                              .ToListAsync(ct);
+
+    // BR-6: only upcoming Scheduled appointments block removing a doctor.
+    public Task<bool> HasUpcomingForDoctorAsync(int doctorId, DateTime now, CancellationToken ct = default)
+        => Set.AnyAsync(a => a.DoctorId == doctorId
+                          && a.Status == AppointmentStatus.Scheduled
+                          && a.StartTime > now, ct);
+
     public async Task<IEnumerable<Appointment>> SearchAsync(int? doctorId, DateOnly? date, CancellationToken ct = default)
     {
         var query = WithDetails().AsNoTracking();

@@ -35,6 +35,9 @@ public class AppointmentService(
         if (await appointments.HasDoctorOverlapAsync(dto.DoctorId, dto.StartTime, end, ct))   // BR-12
             throw new ConflictException("The doctor already has an appointment at this time.");
 
+        if (await appointments.HasPatientOverlapAsync(dto.PatientId, dto.StartTime, end, ct)) // BR-13
+            throw new ConflictException("The patient already has an appointment at this time.");
+
         var appointment = dto.ToEntity();
         await appointments.AddAsync(appointment, ct);
 
