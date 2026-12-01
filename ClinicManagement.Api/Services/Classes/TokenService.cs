@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Security.Claims;
 using System.Text;
 using ClinicManagement.Api.Entities.Identity;
@@ -34,4 +35,8 @@ public class TokenService(IOptions<JwtSettings> options) : ITokenService
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+
+    // Not a JWT: 64 random bytes, nothing to decode.
+    public string CreateRefreshToken()
+        => Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 }

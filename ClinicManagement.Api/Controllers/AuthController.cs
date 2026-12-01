@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ClinicManagement.Api.DTOs.Auth;
 using ClinicManagement.Api.Entities.Identity;
 using ClinicManagement.Api.Extensions;
@@ -6,6 +7,7 @@ using ClinicManagement.Api.Validators;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ClinicManagement.Api.Controllers;
 
@@ -17,6 +19,7 @@ public class AuthController(
     IValidator<RegisterDto> registerValidator) : ControllerBase
 {
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto)
     {
@@ -25,6 +28,21 @@ public class AuthController(
             return ValidationProblem(result.ToModelState());
 
         return Ok(await authService.LoginAsync(dto));
+    }
+
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    [HttpPost("refresh")]
+    public async Task<ActionResult<AuthResponseDto>> Refresh(RefreshTokenRequestDto dto)
+        => Ok(await authService.RefreshAsync(dto));
+
+    // [Authorize]: the user id comes from the token, so nobody can revoke someone else's session.
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(RefreshTokenRequestDto dto)
+    {
+        await authService.LogoutAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, dto);
+        return NoContent();
     }
 
     // Any signed-in user: who does this token belong to?

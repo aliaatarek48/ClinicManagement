@@ -1,16 +1,23 @@
 using ClinicManagement.Api.DTOs.Auth;
 using ClinicManagement.Api.Entities.Identity;
 using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Interfaces;
+using ClinicManagement.Api.Settings;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 namespace ClinicManagement.Api.Services.Classes;
 
 public class AuthService(
     UserManager<ApplicationUser> users,
     ITokenService tokens,
+    IGenericRepository<RefreshToken> refreshTokens,
+    IOptions<JwtSettings> jwtOptions,
     ILogger<AuthService> logger) : IAuthService
 {
+    private readonly JwtSettings _jwt = jwtOptions.Value;
+
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
     {
         var user = await users.FindByEmailAsync(dto.Email);
@@ -22,8 +29,54 @@ public class AuthService(
             throw new AppException("Invalid email or password.", StatusCodes.Status401Unauthorized);
         }
 
+        return await IssueTokensAsync(user);
+    }
+
+    // Rotation: every refresh revokes the token it used and issues a new pair.
+    public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
+    {
+        var stored = await refreshTokens.FirstOrDefaultAsync(t => t.Token == dto.RefreshToken);
+
+        if (stored is null || !stored.IsActive)   // unknown, expired or revoked: the same answer
+            throw new AppException("Invalid refresh token.", StatusCodes.Status401Unauthorized);
+
+        stored.RevokedAt = DateTime.UtcNow;
+        await refreshTokens.UpdateAsync(stored);
+
+        var user = await users.FindByIdAsync(stored.UserId);
+        return await IssueTokensAsync(user!);
+    }
+
+    // BR-22: logout ends the sign-in on this device. Only the owner can revoke it.
+    public async Task LogoutAsync(string userId, RefreshTokenRequestDto dto)
+    {
+        var stored = await refreshTokens.FirstOrDefaultAsync(t => t.Token == dto.RefreshToken);
+        if (stored is null || !stored.IsActive || stored.UserId != userId) return;
+
+        stored.RevokedAt = DateTime.UtcNow;
+        await refreshTokens.UpdateAsync(stored);
+    }
+
+    private async Task<AuthResponseDto> IssueTokensAsync(ApplicationUser user)
+    {
         var roles = await users.GetRolesAsync(user);
-        return new AuthResponseDto(tokens.CreateAccessToken(user, roles), user.Email!, user.FullName, roles);
+
+        var refresh = new RefreshToken
+        {
+            Token = tokens.CreateRefreshToken(),
+            UserId = user.Id,
+            ExpiresAt = DateTime.UtcNow.AddDays(_jwt.RefreshTokenDays)
+        };
+        await refreshTokens.AddAsync(refresh);
+
+        return new AuthResponseDto(
+            tokens.CreateAccessToken(user, roles),
+            DateTime.UtcNow.AddMinutes(_jwt.AccessTokenMinutes),
+            refresh.Token,
+            refresh.ExpiresAt,
+            user.Email!,
+            user.FullName,
+            roles);
     }
 
     // BR-19: staff emails are unique; only an Admin calls this (see AuthController).

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using ClinicManagement.Api;
 using ClinicManagement.Api.BackgroundJobs;
 using ClinicManagement.Api.Contexts;
@@ -16,6 +17,7 @@ using FluentValidation;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -108,6 +110,43 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 #endregion
 
+#region Rate limiting
+
+var limits = builder.Configuration.GetSection("RateLimiting").Get<RateLimitSettings>() ?? new RateLimitSettings();
+
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Every request: a fixed window per client IP
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.GlobalPermitLimit,
+                                                     Window = TimeSpan.FromMinutes(1) }));
+
+    // Login and refresh: a much smaller window per client IP
+    o.AddPolicy("auth", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.AuthPermitLimit,
+                                                     Window = TimeSpan.FromMinutes(1) }));
+
+    // 429 the same way as every other error: Retry-After + ProblemDetails + a Warning in the log
+    o.OnRejected = async (context, ct) =>
+    {
+        var http = context.HttpContext;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            http.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+
+        var logger = http.RequestServices.GetRequiredService<ILogger<RateLimitSettings>>();
+        logger.LogWarning("Rate limit hit for {Ip} on {Path}", http.Connection.RemoteIpAddress, http.Request.Path);
+
+        await http.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new()
+            { HttpContext = http, ProblemDetails = { Status = 429, Title = "Too many requests" } });
+    };
+});
+
+#endregion
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
 {
@@ -142,7 +181,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
 app.UseAuthentication();   // who are you?
+app.UseRateLimiter();      // after authentication: a policy can partition by user
 app.UseAuthorization();    // may you?
 
 app.MapControllers();
@@ -160,9 +202,11 @@ app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<AppointmentE
     "appointment-reminders", job => job.QueueRemindersAsync(CancellationToken.None), jobSettings.ReminderCron,
     new RecurringJobOptions { TimeZone = TimeZoneInfo.Local });
 
-app.MapHealthChecks("/health/live", new() { Predicate = _ => false });                      // alive? no checks
-app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });   // ready to serve?
-app.MapHealthChecks("/health");                                                             // everything
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false })                      // alive? no checks
+   .DisableRateLimiting();
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") })   // ready to serve?
+   .DisableRateLimiting();
+app.MapHealthChecks("/health").DisableRateLimiting();                                       // everything
 
 #endregion
 
