@@ -16,6 +16,15 @@ public static class DoctorMappings
         doctor.ClinicId,
         doctor.Clinic.Name);
 
+    public static DoctorV2Dto ToV2Dto(this Doctor doctor) => new(
+        doctor.Id,
+        doctor.FullName,
+        doctor.Email,
+        doctor.Phone,
+        doctor.Title.ToString(),
+        doctor.YearsOfExperience,
+        new ClinicSummaryDto(doctor.Clinic.Id, doctor.Clinic.Name, doctor.Clinic.Location));
+
     public static Doctor ToEntity(this CreateDoctorDto dto) => new()
     {
         FullName = dto.FullName,

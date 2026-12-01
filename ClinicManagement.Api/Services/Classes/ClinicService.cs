@@ -4,13 +4,24 @@ using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Interfaces;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace ClinicManagement.Api.Services.Classes;
 
-public class ClinicService(IGenericRepository<Clinic> clinics, IDoctorRepository doctors) : IClinicService
+public class ClinicService(
+    IGenericRepository<Clinic> clinics,
+    IDoctorRepository doctors,
+    IMemoryCache cache) : IClinicService
 {
+    private const string ClinicsKey = "clinics:all";
+
+    // Read on every page of the public website, changed a few times a month: cache the DTOs.
     public async Task<IEnumerable<ClinicDto>> GetAllAsync(CancellationToken ct = default)
-        => (await clinics.GetAllAsync(ct)).Select(c => c.ToDto());
+        => (await cache.GetOrCreateAsync(ClinicsKey, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+            return (await clinics.GetAllAsync(ct)).Select(c => c.ToDto()).ToList();
+        }))!;
 
     public async Task<ClinicDto?> GetByIdAsync(int id, CancellationToken ct = default)
         => (await clinics.GetByIdAsync(id, ct))?.ToDto();
@@ -22,6 +33,8 @@ public class ClinicService(IGenericRepository<Clinic> clinics, IDoctorRepository
 
         var clinic = dto.ToEntity();
         await clinics.AddAsync(clinic, ct);
+
+        cache.Remove(ClinicsKey);   // after the save: the next read reloads
         return clinic.ToDto();
     }
 
@@ -35,6 +48,8 @@ public class ClinicService(IGenericRepository<Clinic> clinics, IDoctorRepository
 
         clinic.UpdateFrom(dto);
         await clinics.UpdateAsync(clinic, ct);
+
+        cache.Remove(ClinicsKey);
         return true;
     }
 
@@ -45,6 +60,8 @@ public class ClinicService(IGenericRepository<Clinic> clinics, IDoctorRepository
 
         clinic.IsActive = dto.IsActive;
         await clinics.UpdateAsync(clinic, ct);
+
+        cache.Remove(ClinicsKey);
         return true;
     }
 
@@ -57,6 +74,8 @@ public class ClinicService(IGenericRepository<Clinic> clinics, IDoctorRepository
             throw new ConflictException($"Clinic '{clinic.Name}' still has doctors. Deactivate it instead.");
 
         await clinics.DeleteAsync(clinic, ct);
+
+        cache.Remove(ClinicsKey);
         return true;
     }
 }

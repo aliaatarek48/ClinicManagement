@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
+[ApiVersion("1.0", Deprecated = true)]   // v2 exists; v1 still works and warns clients
 [Route("api/[controller]")]
 [Authorize(Roles = AppRoles.Admin)]   // writes: Admin only
 public class DoctorsController(

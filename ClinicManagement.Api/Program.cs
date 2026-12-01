@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Asp.Versioning;
 using ClinicManagement.Api;
 using ClinicManagement.Api.BackgroundJobs;
 using ClinicManagement.Api.Contexts;
@@ -13,6 +14,7 @@ using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Classes;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Settings;
+using ClinicManagement.Api.Swagger;
 using ClinicManagement.Api.Validators.Clinics;
 using FluentValidation;
 using Hangfire;
@@ -22,6 +24,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -161,6 +164,25 @@ builder.Services.AddRateLimiter(o =>
 
 #endregion
 
+#region Caching & versioning
+
+builder.Services.AddMemoryCache();
+
+// Every existing endpoint is 1.0 with no code changes; v2 is asked for with ?api-version=2.0
+builder.Services.AddApiVersioning(o =>
+{
+    o.DefaultApiVersion = new ApiVersion(1, 0);
+    o.AssumeDefaultVersionWhenUnspecified = true;
+    o.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+    o.ReportApiVersions = true;   // api-supported-versions / api-deprecated-versions headers
+})
+.AddMvc()
+.AddApiExplorer(o => o.GroupNameFormat = "'v'VVV");
+
+builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
+
+#endregion
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
 {
@@ -190,7 +212,11 @@ app.UseExceptionHandler();   // first: catches errors from everything after it
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(o =>
+    {
+        foreach (var d in app.DescribeApiVersions())
+            o.SwaggerEndpoint($"/swagger/{d.GroupName}/swagger.json", d.GroupName.ToUpperInvariant());
+    });
 }
 
 app.UseHttpsRedirection();

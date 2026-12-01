@@ -18,6 +18,13 @@ public class DoctorService(
     public async Task<DoctorDto?> GetByIdAsync(int id, CancellationToken ct = default)
         => (await doctors.GetByIdWithClinicAsync(id, ct))?.ToDto();
 
+    // v2: same repository calls, different mapping.
+    public async Task<IEnumerable<DoctorV2Dto>> GetAllV2Async(CancellationToken ct = default)
+        => (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToV2Dto());
+
+    public async Task<DoctorV2Dto?> GetByIdV2Async(int id, CancellationToken ct = default)
+        => (await doctors.GetByIdWithClinicAsync(id, ct))?.ToV2Dto();
+
     // null = the clinic in the URL doesn't exist (404); an empty list = a clinic with no doctors.
     public async Task<IEnumerable<DoctorDto>?> GetByClinicAsync(int clinicId, CancellationToken ct = default)
     {
