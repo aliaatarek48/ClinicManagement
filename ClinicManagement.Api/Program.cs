@@ -6,6 +6,8 @@ using ClinicManagement.Api.Repositories.Classes;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Classes;
 using ClinicManagement.Api.Services.Interfaces;
+using ClinicManagement.Api.Validators.Clinics;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,10 +22,15 @@ builder.Services.AddDbContext<ClinicDbContext>(options =>
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+// Registers every validator in this project
+builder.Services.AddValidatorsFromAssemblyContaining<CreateClinicDtoValidator>();
 
 // One error format for the whole API: ProblemDetails + traceId
 builder.Services.AddProblemDetails(o =>

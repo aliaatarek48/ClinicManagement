@@ -1,12 +1,17 @@
 using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
+using ClinicManagement.Api.Validators;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class DoctorsController(IDoctorService doctorService) : ControllerBase
+public class DoctorsController(
+    IDoctorService doctorService,
+    IValidator<CreateDoctorDto> createValidator,
+    IValidator<UpdateDoctorDto> updateValidator) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<DoctorDto>>> GetAll(CancellationToken ct)
@@ -22,13 +27,23 @@ public class DoctorsController(IDoctorService doctorService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto, CancellationToken ct)
     {
+        var result = await createValidator.ValidateAsync(dto, ct);
+        if (!result.IsValid)
+            return ValidationProblem(result.ToModelState());
+
         var doctor = await doctorService.CreateAsync(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = doctor.Id }, doctor);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateDoctorDto dto, CancellationToken ct)
-        => await doctorService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+    {
+        var result = await updateValidator.ValidateAsync(dto, ct);
+        if (!result.IsValid)
+            return ValidationProblem(result.ToModelState());
+
+        return await doctorService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+    }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)

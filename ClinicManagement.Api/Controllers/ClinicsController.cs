@@ -1,13 +1,19 @@
 using ClinicManagement.Api.DTOs.Clinics;
 using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
+using ClinicManagement.Api.Validators;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ClinicsController(IClinicService clinicService, IDoctorService doctorService) : ControllerBase
+public class ClinicsController(
+    IClinicService clinicService,
+    IDoctorService doctorService,
+    IValidator<CreateClinicDto> createValidator,
+    IValidator<UpdateClinicDto> updateValidator) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ClinicDto>>> GetAll(CancellationToken ct)
@@ -31,13 +37,23 @@ public class ClinicsController(IClinicService clinicService, IDoctorService doct
     [HttpPost]
     public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
     {
+        var result = await createValidator.ValidateAsync(dto, ct);
+        if (!result.IsValid)
+            return ValidationProblem(result.ToModelState());
+
         var clinic = await clinicService.CreateAsync(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
-        => await clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+    {
+        var result = await updateValidator.ValidateAsync(dto, ct);
+        if (!result.IsValid)
+            return ValidationProblem(result.ToModelState());
+
+        return await clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+    }
 
     // PATCH: we change one field of the clinic, not the whole resource.
     [HttpPatch("{id:int}/status")]

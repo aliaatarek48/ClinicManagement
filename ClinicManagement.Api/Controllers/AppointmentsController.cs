@@ -1,0 +1,42 @@
+using ClinicManagement.Api.DTOs.Appointments;
+using ClinicManagement.Api.Services.Interfaces;
+using ClinicManagement.Api.Validators;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ClinicManagement.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class AppointmentsController(
+    IAppointmentService appointmentService,
+    IValidator<CreateAppointmentDto> createValidator) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAll(
+        [FromQuery] AppointmentQueryParameters query, CancellationToken ct)
+        => Ok(await appointmentService.SearchAsync(query, ct));
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<AppointmentDto>> GetById(int id, CancellationToken ct)
+    {
+        var appointment = await appointmentService.GetByIdAsync(id, ct);
+        return appointment is null ? NotFound() : Ok(appointment);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<AppointmentDto>> Create(CreateAppointmentDto dto, CancellationToken ct)
+    {
+        var result = await createValidator.ValidateAsync(dto, ct);
+        if (!result.IsValid)
+            return ValidationProblem(result.ToModelState());
+
+        var appointment = await appointmentService.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(GetById), new { id = appointment.Id }, appointment);
+    }
+
+    // Cancelling is a state change with its own rules, not a DELETE: the record stays as history.
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(int id, CancellationToken ct)
+        => await appointmentService.CancelAsync(id, ct) ? NoContent() : NotFound();
+}
