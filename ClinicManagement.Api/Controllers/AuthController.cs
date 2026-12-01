@@ -45,6 +45,14 @@ public class AuthController(
         return NoContent();
     }
 
+    [Authorize]
+    [HttpPost("logout-all")]
+    public async Task<IActionResult> LogoutAll()
+    {
+        await authService.LogoutAllAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        return NoContent();
+    }
+
     // Any signed-in user: who does this token belong to?
     [Authorize]
     [HttpGet("me")]

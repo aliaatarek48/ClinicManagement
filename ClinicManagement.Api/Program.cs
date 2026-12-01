@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -43,6 +44,7 @@ builder.Services.AddDbContext<ClinicDbContext>(options =>
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
@@ -129,6 +131,18 @@ builder.Services.AddRateLimiter(o =>
         RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.AuthPermitLimit,
                                                      Window = TimeSpan.FromMinutes(1) }));
+
+    // Booking: a token bucket per user — short bursts are fine, a loop isn't
+    o.AddPolicy("booking", ctx =>
+        RateLimitPartition.GetTokenBucketLimiter(
+            ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new TokenBucketRateLimiterOptions
+            {
+                TokenLimit = limits.BookingTokenLimit,
+                TokensPerPeriod = limits.BookingTokensPerPeriod,
+                ReplenishmentPeriod = TimeSpan.FromSeconds(limits.BookingReplenishSeconds),
+                AutoReplenishment = true
+            }));
 
     // 429 the same way as every other error: Retry-After + ProblemDetails + a Warning in the log
     o.OnRejected = async (context, ct) =>

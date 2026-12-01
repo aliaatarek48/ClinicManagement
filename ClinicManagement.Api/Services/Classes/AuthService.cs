@@ -12,7 +12,7 @@ namespace ClinicManagement.Api.Services.Classes;
 public class AuthService(
     UserManager<ApplicationUser> users,
     ITokenService tokens,
-    IGenericRepository<RefreshToken> refreshTokens,
+    IRefreshTokenRepository refreshTokens,
     IOptions<JwtSettings> jwtOptions,
     ILogger<AuthService> logger) : IAuthService
 {
@@ -55,6 +55,13 @@ public class AuthService(
 
         stored.RevokedAt = DateTime.UtcNow;
         await refreshTokens.UpdateAsync(stored);
+    }
+
+    // FR-U5: sign out from all devices.
+    public async Task LogoutAllAsync(string userId)
+    {
+        var count = await refreshTokens.RevokeAllForUserAsync(userId, DateTime.UtcNow);
+        logger.LogInformation("{Count} sessions revoked for user {UserId}", count, userId);
     }
 
     private async Task<AuthResponseDto> IssueTokensAsync(ApplicationUser user)

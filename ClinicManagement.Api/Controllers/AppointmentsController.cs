@@ -5,6 +5,7 @@ using FluentValidation;
 using ClinicManagement.Api.Entities.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ClinicManagement.Api.Controllers;
 
@@ -28,6 +29,7 @@ public class AppointmentsController(
     }
 
     [HttpPost]
+    [EnableRateLimiting("booking")]
     public async Task<ActionResult<AppointmentDto>> Create(CreateAppointmentDto dto, CancellationToken ct)
     {
         var result = await createValidator.ValidateAsync(dto, ct);
