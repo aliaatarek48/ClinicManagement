@@ -1,0 +1,66 @@
+[
+  {
+    "fullName": "Dr. Omar Nabil",
+    "email": "omar.nabil@clinic.com",
+    "phone": "01012345601",
+    "title": "Consultant",
+    "yearsOfExperience": 18,
+    "clinicId": 1
+  },
+  {
+    "fullName": "Dr. Mona Hassan",
+    "email": "mona.hassan@clinic.com",
+    "phone": "01012345602",
+    "title": "Specialist",
+    "yearsOfExperience": 9,
+    "clinicId": 1
+  },
+  {
+    "fullName": "Dr. Karim Adel",
+    "email": "karim.adel@clinic.com",
+    "phone": "01112345603",
+    "title": "Consultant",
+    "yearsOfExperience": 15,
+    "clinicId": 2
+  },
+  {
+    "fullName": "Dr. Salma Fathy",
+    "email": "salma.fathy@clinic.com",
+    "phone": "01112345604",
+    "title": "Resident",
+    "yearsOfExperience": 3,
+    "clinicId": 2
+  },
+  {
+    "fullName": "Dr. Youssef Samir",
+    "email": "youssef.samir@clinic.com",
+    "phone": "01212345605",
+    "title": "Specialist",
+    "yearsOfExperience": 7,
+    "clinicId": 3
+  },
+  {
+    "fullName": "Dr. Nour Ibrahim",
+    "email": "nour.ibrahim@clinic.com",
+    "phone": "01212345606",
+    "title": "Consultant",
+    "yearsOfExperience": 20,
+    "clinicId": 4
+  },
+  {
+    "fullName": "Dr. Hany Mostafa",
+    "email": "hany.mostafa@clinic.com",
+    "phone": "01512345607",
+    "title": "Specialist",
+    "yearsOfExperience": 11,
+    "clinicId": 4
+  },
+  {
+    "fullName": "Dr. Laila Mahmoud",
+    "email": "laila.mahmoud@clinic.com",
+    "phone": "01512345608",
+    "title": "Resident",
+    "yearsOfExperience": 2,
+    "clinicId": 5
+  }
+]

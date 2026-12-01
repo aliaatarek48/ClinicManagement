@@ -1,0 +1,79 @@
+using ClinicManagement.Api.DTOs.Doctors;
+using ClinicManagement.Api.Entities;
+using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.Mappings;
+using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Services.Interfaces;
+
+namespace ClinicManagement.Api.Services.Classes;
+
+public class DoctorService(IDoctorRepository doctors, IGenericRepository<Clinic> clinics) : IDoctorService
+{
+    public async Task<IEnumerable<DoctorDto>> GetAllAsync(CancellationToken ct = default)
+        => (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToDto());
+
+    public async Task<DoctorDto?> GetByIdAsync(int id, CancellationToken ct = default)
+        => (await doctors.GetByIdWithClinicAsync(id, ct))?.ToDto();
+
+    // null = the clinic in the URL doesn't exist (404); an empty list = a clinic with no doctors.
+    public async Task<IEnumerable<DoctorDto>?> GetByClinicAsync(int clinicId, CancellationToken ct = default)
+    {
+        if (!await clinics.AnyAsync(c => c.Id == clinicId, ct))
+            return null;
+
+        return (await doctors.GetByClinicAsync(clinicId, ct)).Select(d => d.ToDto());
+    }
+
+    public async Task<DoctorDto> CreateAsync(CreateDoctorDto dto, CancellationToken ct = default)
+    {
+        await EnsureClinicCanTakeDoctorsAsync(dto.ClinicId, ct);
+        await EnsureUniqueContactAsync(dto.Email, dto.Phone, excludeId: null, ct);
+
+        var doctor = dto.ToEntity();
+        await doctors.AddAsync(doctor, ct);
+
+        return (await doctors.GetByIdWithClinicAsync(doctor.Id, ct))!.ToDto();
+    }
+
+    public async Task<bool> UpdateAsync(int id, UpdateDoctorDto dto, CancellationToken ct = default)
+    {
+        var doctor = await doctors.GetByIdAsync(id, ct);
+        if (doctor is null) return false;
+
+        if (dto.ClinicId != doctor.ClinicId)
+            await EnsureClinicCanTakeDoctorsAsync(dto.ClinicId, ct);   // BR-4: moving into a clinic
+
+        await EnsureUniqueContactAsync(dto.Email, dto.Phone, excludeId: id, ct);
+
+        doctor.UpdateFrom(dto);
+        await doctors.UpdateAsync(doctor, ct);
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var doctor = await doctors.GetByIdAsync(id, ct);
+        if (doctor is null) return false;
+
+        await doctors.DeleteAsync(doctor, ct);
+        return true;
+    }
+
+    private async Task EnsureClinicCanTakeDoctorsAsync(int clinicId, CancellationToken ct)
+    {
+        var clinic = await clinics.GetByIdAsync(clinicId, ct)
+            ?? throw new BadRequestException($"Clinic {clinicId} does not exist.");
+
+        if (!clinic.IsActive)
+            throw new ConflictException($"Clinic '{clinic.Name}' is inactive and can't take new doctors.");
+    }
+
+    private async Task EnsureUniqueContactAsync(string email, string phone, int? excludeId, CancellationToken ct)
+    {
+        if (await doctors.AnyAsync(d => d.Email == email && d.Id != excludeId, ct))
+            throw new ConflictException($"A doctor with the email '{email}' already exists.");
+
+        if (await doctors.AnyAsync(d => d.Phone == phone && d.Id != excludeId, ct))
+            throw new ConflictException($"A doctor with the phone '{phone}' already exists.");
+    }
+}

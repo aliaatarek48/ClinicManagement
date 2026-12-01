@@ -1,4 +1,5 @@
 using ClinicManagement.Api.DTOs.Clinics;
+using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,7 +7,7 @@ namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ClinicsController(IClinicService clinicService) : ControllerBase
+public class ClinicsController(IClinicService clinicService, IDoctorService doctorService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ClinicDto>>> GetAll(CancellationToken ct)
@@ -17,6 +18,14 @@ public class ClinicsController(IClinicService clinicService) : ControllerBase
     {
         var clinic = await clinicService.GetByIdAsync(id, ct);
         return clinic is null ? NotFound() : Ok(clinic);
+    }
+
+    // The URL starts with the clinic, so this action lives here.
+    [HttpGet("{id:int}/doctors")]
+    public async Task<ActionResult<IEnumerable<DoctorDto>>> GetDoctors(int id, CancellationToken ct)
+    {
+        var doctors = await doctorService.GetByClinicAsync(id, ct);
+        return doctors is null ? NotFound() : Ok(doctors);
     }
 
     [HttpPost]
