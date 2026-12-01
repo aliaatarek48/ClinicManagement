@@ -2,21 +2,26 @@ using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
 using FluentValidation;
+using ClinicManagement.Api.Entities.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Admin)]   // writes: Admin only
 public class DoctorsController(
     IDoctorService doctorService,
     IValidator<CreateDoctorDto> createValidator,
     IValidator<UpdateDoctorDto> updateValidator) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<DoctorDto>>> GetAll(CancellationToken ct)
         => Ok(await doctorService.GetAllAsync(ct));
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<DoctorDto>> GetById(int id, CancellationToken ct)
     {

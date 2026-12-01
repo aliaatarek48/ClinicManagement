@@ -1,7 +1,9 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using ClinicManagement.Api;
 using ClinicManagement.Api.BackgroundJobs;
 using ClinicManagement.Api.Contexts;
+using ClinicManagement.Api.Entities.Identity;
 using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.HealthChecks;
 using ClinicManagement.Api.Repositories.Classes;
@@ -12,7 +14,11 @@ using ClinicManagement.Api.Settings;
 using ClinicManagement.Api.Validators.Clinics;
 using FluentValidation;
 using Hangfire;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -75,8 +81,48 @@ builder.Services.AddProblemDetails(o =>
         c.ProblemDetails.Extensions["traceId"] = c.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+#region Identity & JWT
+
+// Users, roles and password hashing — without AddIdentity's cookies and login-page redirects
+builder.Services.AddIdentityCore<ApplicationUser>(o => o.User.RequireUniqueEmail = true)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ClinicDbContext>();
+
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
+if (string.IsNullOrEmpty(jwt.Key) || jwt.Key.Length < 32)
+    throw new InvalidOperationException("Set Jwt:Key (32+ characters) in User Secrets: dotnet user-secrets set \"Jwt:Key\" \"...\"");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,   ValidIssuer = jwt.Issuer,
+        ValidateAudience = true, ValidAudience = jwt.Audience,
+        ValidateLifetime = true, ClockSkew = TimeSpan.Zero,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
+    });
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+#endregion
+
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(o =>
+{
+    // The "Authorize" button: paste the access token, Swagger sends "Authorization: Bearer ..."
+    o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    o.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
+    });
+});
 
 #endregion
 
@@ -96,7 +142,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+app.UseAuthentication();   // who are you?
+app.UseAuthorization();    // may you?
 
 app.MapControllers();
 

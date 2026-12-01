@@ -2,12 +2,15 @@ using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
 using FluentValidation;
+using ClinicManagement.Api.Entities.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Receptionist}")]
 public class AppointmentsController(
     IAppointmentService appointmentService,
     IValidator<CreateAppointmentDto> createValidator) : ControllerBase

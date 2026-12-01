@@ -1,5 +1,7 @@
 using ClinicManagement.Api.Contexts;
 using ClinicManagement.Api.DataSeeding;
+using ClinicManagement.Api.Entities.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagement.Api;
@@ -21,5 +23,9 @@ public static class ProgramExtensions
 
         var filesPath = Path.Combine(app.Environment.ContentRootPath, "DataSeeding", "Files");
         await ClinicDataSeeder.SeedAsync(dbContext, filesPath, logger, app.Environment.IsDevelopment());
+
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        await IdentityDataSeeder.SeedAsync(roleManager, userManager, app.Configuration, logger);
     }
 }

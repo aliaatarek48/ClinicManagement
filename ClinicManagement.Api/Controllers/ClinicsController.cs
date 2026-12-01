@@ -3,22 +3,27 @@ using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Validators;
 using FluentValidation;
+using ClinicManagement.Api.Entities.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Admin)]   // writes: Admin only
 public class ClinicsController(
     IClinicService clinicService,
     IDoctorService doctorService,
     IValidator<CreateClinicDto> createValidator,
     IValidator<UpdateClinicDto> updateValidator) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ClinicDto>>> GetAll(CancellationToken ct)
         => Ok(await clinicService.GetAllAsync(ct));
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ClinicDto>> GetById(int id, CancellationToken ct)
     {
@@ -27,6 +32,7 @@ public class ClinicsController(
     }
 
     // The URL starts with the clinic, so this action lives here.
+    [AllowAnonymous]
     [HttpGet("{id:int}/doctors")]
     public async Task<ActionResult<IEnumerable<DoctorDto>>> GetDoctors(int id, CancellationToken ct)
     {
