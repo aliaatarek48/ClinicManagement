@@ -17,6 +17,13 @@ public class PatientService(IGenericRepository<Patient> patients, IAppointmentRe
     public async Task<PatientDto?> GetByIdAsync(int id, CancellationToken ct = default)
         => (await patients.GetByIdAsync(id, ct))?.ToDto();
 
+    // v2: same repository calls, different mapping.
+    public async Task<IEnumerable<PatientV2Dto>> GetAllV2Async(CancellationToken ct = default)
+        => (await patients.GetAllAsync(ct)).OrderBy(p => p.FullName).Select(p => p.ToV2Dto());
+
+    public async Task<PatientV2Dto?> GetByIdV2Async(int id, CancellationToken ct = default)
+        => (await patients.GetByIdAsync(id, ct))?.ToV2Dto();
+
     // null = the patient in the URL doesn't exist (404).
     public async Task<IEnumerable<AppointmentDto>?> GetAppointmentsAsync(int id, CancellationToken ct = default)
     {

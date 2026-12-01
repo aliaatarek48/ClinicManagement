@@ -50,6 +50,7 @@ public class ClinicService(
         await clinics.UpdateAsync(clinic, ct);
 
         cache.Remove(ClinicsKey);
+        cache.Remove(DoctorService.DoctorsKey);   // doctors show the clinic's name
         return true;
     }
 

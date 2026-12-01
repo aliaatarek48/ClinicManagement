@@ -4,16 +4,32 @@ using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Interfaces;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace ClinicManagement.Api.Services.Classes;
 
 public class DoctorService(
     IDoctorRepository doctors,
     IGenericRepository<Clinic> clinics,
-    IAppointmentRepository appointments) : IDoctorService
+    IAppointmentRepository appointments,
+    IMemoryCache cache,
+    ILogger<DoctorService> logger) : IDoctorService
 {
+    public const string DoctorsKey = "doctors:all";   // ClinicService also clears it (clinic names)
+
     public async Task<IEnumerable<DoctorDto>> GetAllAsync(CancellationToken ct = default)
-        => (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToDto());
+    {
+        if (cache.TryGetValue(DoctorsKey, out List<DoctorDto>? cached))
+        {
+            logger.LogDebug("Doctor list cache hit");
+            return cached!;
+        }
+
+        logger.LogDebug("Doctor list cache miss");
+        var list = (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToDto()).ToList();
+        cache.Set(DoctorsKey, list, TimeSpan.FromMinutes(10));
+        return list;
+    }
 
     public async Task<DoctorDto?> GetByIdAsync(int id, CancellationToken ct = default)
         => (await doctors.GetByIdWithClinicAsync(id, ct))?.ToDto();
@@ -41,6 +57,7 @@ public class DoctorService(
 
         var doctor = dto.ToEntity();
         await doctors.AddAsync(doctor, ct);
+        cache.Remove(DoctorsKey);
 
         return (await doctors.GetByIdWithClinicAsync(doctor.Id, ct))!.ToDto();
     }
@@ -57,6 +74,7 @@ public class DoctorService(
 
         doctor.UpdateFrom(dto);
         await doctors.UpdateAsync(doctor, ct);
+        cache.Remove(DoctorsKey);
         return true;
     }
 
@@ -72,6 +90,7 @@ public class DoctorService(
             throw new ConflictException("The doctor has past appointments that are kept as history.");
 
         await doctors.DeleteAsync(doctor, ct);
+        cache.Remove(DoctorsKey);
         return true;
     }
 

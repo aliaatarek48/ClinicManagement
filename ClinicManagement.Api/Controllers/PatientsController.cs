@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.DTOs.Patients;
 using ClinicManagement.Api.Services.Interfaces;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ClinicManagement.Api.Controllers;
 
 [ApiController]
+[ApiVersion("1.0", Deprecated = true)]
 [Route("api/[controller]")]
 [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Receptionist}")]
 public class PatientsController(

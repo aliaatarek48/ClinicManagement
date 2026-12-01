@@ -13,6 +13,22 @@ public static class PatientMappings
         patient.DateOfBirth,
         patient.Gender.ToString());
 
+    public static PatientV2Dto ToV2Dto(this Patient patient) => new(
+        patient.Id,
+        patient.FullName,
+        patient.Phone,
+        patient.Email,
+        AgeOn(patient.DateOfBirth, DateOnly.FromDateTime(DateTime.Now)),
+        patient.Gender.ToString());
+
+    // Whole years: one less if this year's birthday hasn't come yet.
+    private static int AgeOn(DateOnly birth, DateOnly today)
+    {
+        var age = today.Year - birth.Year;
+        if (birth > today.AddYears(-age)) age--;
+        return age;
+    }
+
     public static Patient ToEntity(this CreatePatientDto dto) => new()
     {
         FullName = dto.FullName,
