@@ -36,6 +36,11 @@ public class AppointmentRepository(ClinicDbContext dbContext)
                           && a.Status == AppointmentStatus.Scheduled
                           && a.StartTime > now, ct);
 
+    // BR-17: one UPDATE statement for every Scheduled appointment that already ended.
+    public Task<int> MarkNoShowAsync(DateTime now, CancellationToken ct = default)
+        => Set.Where(a => a.Status == AppointmentStatus.Scheduled && a.EndTime < now)
+              .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, AppointmentStatus.NoShow), ct);
+
     public async Task<IEnumerable<Appointment>> SearchAsync(int? doctorId, DateOnly? date, CancellationToken ct = default)
     {
         var query = WithDetails().AsNoTracking();

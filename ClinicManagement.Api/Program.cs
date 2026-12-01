@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
 using ClinicManagement.Api;
+using ClinicManagement.Api.BackgroundJobs;
 using ClinicManagement.Api.Contexts;
 using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.HealthChecks;
 using ClinicManagement.Api.Repositories.Classes;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Classes;
@@ -9,6 +11,7 @@ using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Settings;
 using ClinicManagement.Api.Validators.Clinics;
 using FluentValidation;
+using Hangfire;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -47,6 +50,22 @@ builder.Services.AddHttpClient<IHolidayService, HolidayService>((sp, client) =>
     client.Timeout = TimeSpan.FromSeconds(5);   // never wait forever
 });
 
+// Background jobs with Hangfire: jobs are stored in SQL Server, retried on failure, visible in a dashboard
+builder.Services.Configure<BackgroundJobSettings>(builder.Configuration.GetSection("BackgroundJobs"));
+builder.Services.AddHangfire(config => config
+    .UseRecommendedSerializerSettings()
+    .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHangfireServer();   // the hosted service that runs the jobs
+
+// Health checks: the database and the holiday API (tagged "ready")
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ClinicDbContext>(tags: ["ready"])
+    .AddCheck<HolidayApiHealthCheck>("holiday-api", tags: ["ready"]);
+
+// PROVIDED for the Session 5 task: the email-sending service (MailKit)
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+builder.Services.AddTransient<IEmailService, EmailService>();
+
 // Registers every validator in this project
 builder.Services.AddValidatorsFromAssemblyContaining<CreateClinicDtoValidator>();
 
@@ -80,6 +99,20 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Hangfire dashboard: by default only requests from this machine can open it
+if (app.Environment.IsDevelopment())
+    app.UseHangfireDashboard("/hangfire");
+
+// Recurring jobs: added or updated at every startup, run by the Hangfire server
+var jobSettings = app.Services.GetRequiredService<IOptions<BackgroundJobSettings>>().Value;
+app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<NoShowJob>(
+    "no-show", job => job.RunAsync(CancellationToken.None), jobSettings.NoShowCron,
+    new RecurringJobOptions { TimeZone = TimeZoneInfo.Local });
+
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });                      // alive? no checks
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });   // ready to serve?
+app.MapHealthChecks("/health");                                                             // everything
 
 #endregion
 

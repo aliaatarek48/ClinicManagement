@@ -20,6 +20,6 @@ public static class ProgramExtensions
         }
 
         var filesPath = Path.Combine(app.Environment.ContentRootPath, "DataSeeding", "Files");
-        await ClinicDataSeeder.SeedAsync(dbContext, filesPath, logger);
+        await ClinicDataSeeder.SeedAsync(dbContext, filesPath, logger, app.Environment.IsDevelopment());
     }
 }

@@ -13,6 +13,19 @@ public class HolidayService(
 {
     private readonly HolidayApiSettings _settings = settings.Value;
 
+    public async Task<bool> IsReachableAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var response = await httpClient.GetAsync($"api/v4/Holidays/{_settings.CountryCode}/{DateTime.Now.Year}", ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return false;
+        }
+    }
+
     public async Task<bool> IsPublicHolidayAsync(DateOnly date, CancellationToken ct = default)
     {
         try

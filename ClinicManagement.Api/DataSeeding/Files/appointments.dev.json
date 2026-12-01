@@ -1,0 +1,65 @@
+[
+  {
+    "patientId": 1,
+    "doctorId": 1,
+    "dayOffset": -1,
+    "time": "10:00:00",
+    "durationMinutes": 30,
+    "status": "Scheduled",
+    "reason": "Follow-up"
+  },
+  {
+    "patientId": 2,
+    "doctorId": 1,
+    "dayOffset": -1,
+    "time": "11:00:00",
+    "durationMinutes": 30,
+    "status": "Completed",
+    "reason": "Check-up"
+  },
+  {
+    "patientId": 3,
+    "doctorId": 3,
+    "dayOffset": -2,
+    "time": "09:00:00",
+    "durationMinutes": 15,
+    "status": "Scheduled",
+    "reason": null
+  },
+  {
+    "patientId": 4,
+    "doctorId": 5,
+    "dayOffset": -1,
+    "time": "12:00:00",
+    "durationMinutes": 45,
+    "status": "Cancelled",
+    "reason": "Skin rash"
+  },
+  {
+    "patientId": 1,
+    "doctorId": 2,
+    "dayOffset": 1,
+    "time": "09:00:00",
+    "durationMinutes": 15,
+    "status": "Scheduled",
+    "reason": "Blood pressure"
+  },
+  {
+    "patientId": 2,
+    "doctorId": 3,
+    "dayOffset": 1,
+    "time": "10:30:00",
+    "durationMinutes": 30,
+    "status": "Scheduled",
+    "reason": "Vaccination"
+  },
+  {
+    "patientId": 4,
+    "doctorId": 6,
+    "dayOffset": 1,
+    "time": "13:00:00",
+    "durationMinutes": 60,
+    "status": "Scheduled",
+    "reason": "Knee pain"
+  }
+]
