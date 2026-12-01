@@ -71,6 +71,31 @@ public class AppointmentService(
         return true;
     }
 
+    // BR-16: only a Scheduled appointment, and only after it started. BR-18: final statuses never change.
+    public async Task<bool> CompleteAsync(int id, CancellationToken ct = default)
+    {
+        var appointment = await appointments.GetByIdAsync(id, ct);
+        if (appointment is null) return false;
+
+        if (appointment.Status != AppointmentStatus.Scheduled)
+            RefuseComplete(id, $"the appointment is already {appointment.Status}");
+
+        if (appointment.StartTime > DateTime.Now)
+            RefuseComplete(id, "the appointment hasn't started yet");
+
+        appointment.Status = AppointmentStatus.Completed;
+        await appointments.UpdateAsync(appointment, ct);
+
+        logger.LogInformation("Appointment {AppointmentId} completed", id);
+        return true;
+    }
+
+    private void RefuseComplete(int id, string reason)
+    {
+        logger.LogWarning("Complete refused for appointment {AppointmentId}: {Reason}", id, reason);
+        throw new ConflictException($"The appointment can't be completed: {reason}.");
+    }
+
     // Logs the rejected booking as a Warning, then throws the 409.
     private void Reject(string reason, CreateAppointmentDto dto)
     {

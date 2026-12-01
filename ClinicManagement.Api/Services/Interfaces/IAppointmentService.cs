@@ -8,4 +8,5 @@ public interface IAppointmentService
     Task<AppointmentDto?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<AppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default);
     Task<bool> CancelAsync(int id, CancellationToken ct = default);
+    Task<bool> CompleteAsync(int id, CancellationToken ct = default);
 }

@@ -39,4 +39,8 @@ public class AppointmentsController(
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
         => await appointmentService.CancelAsync(id, ct) ? NoContent() : NotFound();
+
+    [HttpPost("{id:int}/complete")]
+    public async Task<IActionResult> Complete(int id, CancellationToken ct)
+        => await appointmentService.CompleteAsync(id, ct) ? NoContent() : NotFound();
 }

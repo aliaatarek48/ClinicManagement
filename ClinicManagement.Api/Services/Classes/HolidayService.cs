@@ -32,5 +32,11 @@ public class HolidayService(
             logger.LogWarning(ex, "Holiday API unavailable — booking allowed");
             return false;
         }
+        catch (System.Text.Json.JsonException ex)
+        {
+            // 200 OK, but the body isn't the list we expect: fail open too.
+            logger.LogWarning(ex, "Holiday API response could not be read — booking allowed");
+            return false;
+        }
     }
 }
