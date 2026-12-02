@@ -1,0 +1,55 @@
+using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Services.Classes;
+using ClinicManagement.Api.Services.Interfaces;
+using Hangfire;
+
+namespace ClinicManagement.Api.BackgroundJobs;
+
+// Appointment emails as Hangfire jobs. A failed send throws, so Hangfire retries it and the failure
+// is recorded in the dashboard — the booking itself is never affected (BR-23).
+public class AppointmentEmailJobs(
+    IAppointmentRepository appointments,
+    IEmailService emailService,
+    IBackgroundJobClient backgroundJobs,
+    ILogger<AppointmentEmailJobs> logger)
+{
+    // FR-S4: queued by AppointmentService right after a booking (fire-and-forget).
+    [AutomaticRetry(Attempts = 3)]
+    public async Task SendConfirmationAsync(int appointmentId, CancellationToken ct)
+    {
+        var appointment = await appointments.GetByIdWithDetailsAsync(appointmentId, ct);
+        if (appointment is null || string.IsNullOrWhiteSpace(appointment.Patient.Email)) return;
+
+        var message = AppointmentEmails.Confirmation(appointment);
+        await emailService.SendAsync(message.To, message.Subject, message.Body, ct);
+        logger.LogInformation("Confirmation sent for appointment {AppointmentId}", appointmentId);
+    }
+
+    // FR-S3: a recurring job. It queues one reminder job per appointment that starts tomorrow.
+    public async Task QueueRemindersAsync(CancellationToken ct)
+    {
+        var tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+        var due = await appointments.GetDueRemindersAsync(tomorrow, ct);
+
+        foreach (var appointment in due)
+        {
+            // Mark first: at most one reminder per appointment, however often this job runs.
+            appointment.ReminderSentAt = DateTime.Now;
+            await appointments.UpdateAsync(appointment, ct);
+            backgroundJobs.Enqueue<AppointmentEmailJobs>(j => j.SendReminderAsync(appointment.Id, CancellationToken.None));
+        }
+
+        logger.LogInformation("{Count} appointment reminders queued", due.Count);
+    }
+
+    [AutomaticRetry(Attempts = 3)]
+    public async Task SendReminderAsync(int appointmentId, CancellationToken ct)
+    {
+        var appointment = await appointments.GetByIdWithDetailsAsync(appointmentId, ct);
+        if (appointment is null || string.IsNullOrWhiteSpace(appointment.Patient.Email)) return;
+
+        var message = AppointmentEmails.Reminder(appointment);
+        await emailService.SendAsync(message.To, message.Subject, message.Body, ct);
+        logger.LogInformation("Reminder sent for appointment {AppointmentId}", appointmentId);
+    }
+}

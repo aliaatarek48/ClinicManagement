@@ -109,6 +109,9 @@ var jobSettings = app.Services.GetRequiredService<IOptions<BackgroundJobSettings
 app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<NoShowJob>(
     "no-show", job => job.RunAsync(CancellationToken.None), jobSettings.NoShowCron,
     new RecurringJobOptions { TimeZone = TimeZoneInfo.Local });
+app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<AppointmentEmailJobs>(
+    "appointment-reminders", job => job.QueueRemindersAsync(CancellationToken.None), jobSettings.ReminderCron,
+    new RecurringJobOptions { TimeZone = TimeZoneInfo.Local });
 
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false });                      // alive? no checks
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });   // ready to serve?

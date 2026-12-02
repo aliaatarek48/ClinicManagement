@@ -36,6 +36,19 @@ public class AppointmentRepository(ClinicDbContext dbContext)
                           && a.Status == AppointmentStatus.Scheduled
                           && a.StartTime > now, ct);
 
+    // Scheduled appointments on that day, for patients with an email, not reminded yet.
+    public Task<List<Appointment>> GetDueRemindersAsync(DateOnly day, CancellationToken ct = default)
+    {
+        var from = day.ToDateTime(TimeOnly.MinValue);
+        var to = from.AddDays(1);
+        return WithDetails()
+            .Where(a => a.Status == AppointmentStatus.Scheduled
+                     && a.StartTime >= from && a.StartTime < to
+                     && a.Patient.Email != null && a.Patient.Email != ""
+                     && a.ReminderSentAt == null)
+            .ToListAsync(ct);
+    }
+
     // BR-17: one UPDATE statement for every Scheduled appointment that already ended.
     public Task<int> MarkNoShowAsync(DateTime now, CancellationToken ct = default)
         => Set.Where(a => a.Status == AppointmentStatus.Scheduled && a.EndTime < now)

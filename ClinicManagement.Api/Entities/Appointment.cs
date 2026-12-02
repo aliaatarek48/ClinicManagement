@@ -14,4 +14,5 @@ public class Appointment : BaseEntity
     public DateTime EndTime { get; set; }
     public string? Reason { get; set; }
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Scheduled;
+    public DateTime? ReminderSentAt { get; set; }
 }

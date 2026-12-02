@@ -1,3 +1,4 @@
+using ClinicManagement.Api.BackgroundJobs;
 using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Entities.Enums;
@@ -5,6 +6,7 @@ using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Interfaces;
+using Hangfire;
 
 namespace ClinicManagement.Api.Services.Classes;
 
@@ -13,6 +15,7 @@ public class AppointmentService(
     IDoctorRepository doctors,
     IGenericRepository<Patient> patients,
     IHolidayService holidays,
+    IBackgroundJobClient backgroundJobs,
     ILogger<AppointmentService> logger) : IAppointmentService
 {
     public async Task<IEnumerable<AppointmentDto>> SearchAsync(AppointmentQueryParameters query, CancellationToken ct = default)
@@ -49,7 +52,13 @@ public class AppointmentService(
         logger.LogInformation("Appointment {AppointmentId} booked for patient {PatientId} with doctor {DoctorId} at {StartTime}",
             appointment.Id, appointment.PatientId, appointment.DoctorId, appointment.StartTime);
 
-        return (await appointments.GetByIdWithDetailsAsync(appointment.Id, ct))!.ToDto();
+        var booked = (await appointments.GetByIdWithDetailsAsync(appointment.Id, ct))!;
+
+        // FR-S4: only queue the job — the request never waits for SMTP (NFR-13).
+        if (!string.IsNullOrWhiteSpace(booked.Patient.Email))
+            backgroundJobs.Enqueue<AppointmentEmailJobs>(j => j.SendConfirmationAsync(booked.Id, CancellationToken.None));
+
+        return booked.ToDto();
     }
 
     // BR-15: only a Scheduled appointment, and only before it starts.
