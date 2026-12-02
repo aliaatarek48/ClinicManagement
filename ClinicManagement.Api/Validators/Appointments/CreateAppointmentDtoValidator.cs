@@ -1,5 +1,7 @@
 using ClinicManagement.Api.DTOs.Appointments;
+using ClinicManagement.Api.Resources;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagement.Api.Validators.Appointments;
 
@@ -7,18 +9,18 @@ public class CreateAppointmentDtoValidator : AbstractValidator<CreateAppointment
 {
     private static readonly int[] AllowedDurations = [15, 30, 45, 60];
 
-    public CreateAppointmentDtoValidator()
+    public CreateAppointmentDtoValidator(IStringLocalizer<SharedResource> localizer)
     {
         RuleFor(a => a.PatientId).GreaterThan(0);
         RuleFor(a => a.DoctorId).GreaterThan(0);
 
         RuleFor(a => a.StartTime)
             .GreaterThan(_ => DateTime.Now)
-            .WithMessage("The appointment must start in the future.");              // BR-10
+            .WithMessage(_ => localizer["StartInFuture"]);              // BR-10
 
         RuleFor(a => a.DurationMinutes)
             .Must(d => AllowedDurations.Contains(d))
-            .WithMessage("The duration must be 15, 30, 45 or 60 minutes.");          // BR-11
+            .WithMessage(_ => localizer["DurationAllowed"]);          // BR-11
 
         RuleFor(a => a.Reason).MaximumLength(250);
     }

@@ -15,5 +15,6 @@ public class PatientConfiguration : IEntityTypeConfiguration<Patient>
 
         builder.Property(p => p.Email).HasMaxLength(100);
         builder.Property(p => p.Gender).HasConversion<string>().HasMaxLength(10);
+        builder.Property(p => p.PreferredLanguage).HasMaxLength(2);
     }
 }

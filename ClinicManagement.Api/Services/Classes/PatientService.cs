@@ -4,12 +4,17 @@ using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Resources;
 using ClinicManagement.Api.Services.Interfaces;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagement.Api.Services.Classes;
 
 // The generic repository has every query Patients needs, so no specific repository.
-public class PatientService(IGenericRepository<Patient> patients, IAppointmentRepository appointments) : IPatientService
+public class PatientService(
+    IGenericRepository<Patient> patients,
+    IAppointmentRepository appointments,
+    IStringLocalizer<SharedResource> localizer) : IPatientService
 {
     public async Task<IEnumerable<PatientDto>> GetAllAsync(CancellationToken ct = default)
         => (await patients.GetAllAsync(ct)).OrderBy(p => p.FullName).Select(p => p.ToDto());
@@ -60,7 +65,7 @@ public class PatientService(IGenericRepository<Patient> patients, IAppointmentRe
         if (patient is null) return false;
 
         if (await appointments.AnyAsync(a => a.PatientId == id, ct))                     // BR-9
-            throw new ConflictException("The patient has appointments, so the record is kept as history.");
+            throw new ConflictException(localizer["PatientHasAppointments"]);
 
         await patients.DeleteAsync(patient, ct);
         return true;
@@ -70,6 +75,6 @@ public class PatientService(IGenericRepository<Patient> patients, IAppointmentRe
     private async Task EnsureUniquePhoneAsync(string phone, int? excludeId, CancellationToken ct)
     {
         if (await patients.AnyAsync(p => p.Phone == phone && p.Id != excludeId, ct))
-            throw new ConflictException($"A patient with the phone '{phone}' already exists.");
+            throw new ConflictException(localizer["PatientPhoneExists", phone]);
     }
 }

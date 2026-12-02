@@ -1,35 +1,47 @@
+using System.Globalization;
 using System.Net;
 using ClinicManagement.Api.DTOs.Emails;
 using ClinicManagement.Api.Entities;
+using ClinicManagement.Api.Localization;
+using ClinicManagement.Api.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagement.Api.Services.Classes;
 
-// Builds the two appointment emails. The appointment must include Patient and Doctor.Clinic.
+// Builds the two appointment emails in the CURRENT culture — the email jobs set it to the
+// patient's preferred language first. The appointment must include Patient and Doctor.Clinic.
 public static class AppointmentEmails
 {
-    public static EmailMessage Confirmation(Appointment a) => new(
+    public static EmailMessage Confirmation(Appointment a, IStringLocalizer<SharedResource> text) => new(
         a.Patient.Email!,
-        "Your appointment is confirmed",
-        Layout("Appointment confirmed", a, "We look forward to seeing you."));
+        text["EmailConfirmationSubject"],
+        Layout(text["EmailConfirmationTitle"], a, text["EmailConfirmationNote"], text));
 
-    public static EmailMessage Reminder(Appointment a) => new(
+    public static EmailMessage Reminder(Appointment a, IStringLocalizer<SharedResource> text) => new(
         a.Patient.Email!,
-        "Reminder: your appointment is tomorrow",
-        Layout("See you tomorrow", a, "If you can't come, please call the clinic to cancel."));
+        text["EmailReminderSubject"],
+        Layout(text["EmailReminderTitle"], a, text["EmailReminderNote"], text));
 
-    private static string Layout(string title, Appointment a, string note)
+    private static string Layout(string title, Appointment a, string note, IStringLocalizer<SharedResource> text)
     {
-        var name = WebUtility.HtmlEncode(a.Patient.FullName);
-        var doctor = WebUtility.HtmlEncode(a.Doctor.FullName);
-        var clinic = WebUtility.HtmlEncode(a.Doctor.Clinic.Name);
+        // ar-EG for dates: Arabic month names with the Gregorian calendar
+        var dates = SupportedCultures.IsArabic ? CultureInfo.GetCultureInfo("ar-EG") : CultureInfo.GetCultureInfo("en-US");
+        var direction = SupportedCultures.IsArabic ? "rtl" : "ltr";
+
+        var greeting = WebUtility.HtmlEncode(text["EmailGreeting", a.Patient.FullName]);
+        var when = WebUtility.HtmlEncode(text["EmailWhen",
+            a.StartTime.ToString("dddd d MMMM yyyy", dates), a.StartTime.ToString("HH:mm", dates)]);
+        var doctor = WebUtility.HtmlEncode(SupportedCultures.Pick(a.Doctor.FullName, a.Doctor.FullNameAr));
+        var clinic = WebUtility.HtmlEncode(SupportedCultures.Pick(a.Doctor.Clinic.Name, a.Doctor.Clinic.NameAr));
         var location = WebUtility.HtmlEncode(a.Doctor.Clinic.Location);
+
         return $"""
-            <div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px">
-              <h2 style="color:#1B2A8A">{title}</h2>
-              <p>Hi {name},</p>
-              <p><b>{a.StartTime:dddd d MMMM yyyy} at {a.StartTime:HH:mm}</b><br>
+            <div dir="{direction}" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:520px">
+              <h2 style="color:#1B2A8A">{WebUtility.HtmlEncode(title)}</h2>
+              <p>{greeting}</p>
+              <p><b>{when}</b><br>
                  {doctor} · {clinic} ({location})</p>
-              <p style="color:#5F6B7A">{note}</p>
+              <p style="color:#5F6B7A">{WebUtility.HtmlEncode(note)}</p>
             </div>
             """;
     }

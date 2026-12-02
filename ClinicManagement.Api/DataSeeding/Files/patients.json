@@ -4,41 +4,47 @@
     "phone": "01023456701",
     "email": "ahmed.mahmoud@mail.com",
     "dateOfBirth": "1988-03-15",
-    "gender": "Male"
+    "gender": "Male",
+    "preferredLanguage": "ar"
   },
   {
     "fullName": "Fatma Ali",
     "phone": "01123456702",
     "email": "fatma.ali@mail.com",
     "dateOfBirth": "1992-07-22",
-    "gender": "Female"
+    "gender": "Female",
+    "preferredLanguage": "en"
   },
   {
     "fullName": "Mohamed Saeed",
     "phone": "01223456703",
     "email": null,
     "dateOfBirth": "1975-11-02",
-    "gender": "Male"
+    "gender": "Male",
+    "preferredLanguage": "ar"
   },
   {
     "fullName": "Heba Kamal",
     "phone": "01523456704",
     "email": "heba.kamal@mail.com",
     "dateOfBirth": "2001-01-30",
-    "gender": "Female"
+    "gender": "Female",
+    "preferredLanguage": "en"
   },
   {
     "fullName": "Ali Hassan",
     "phone": "01023456705",
     "email": "ali.hassan@mail.com",
     "dateOfBirth": "2015-09-10",
-    "gender": "Male"
+    "gender": "Male",
+    "preferredLanguage": "ar"
   },
   {
     "fullName": "Mariam Tarek",
     "phone": "01123456706",
     "email": null,
     "dateOfBirth": "1999-05-18",
-    "gender": "Female"
+    "gender": "Female",
+    "preferredLanguage": "ar"
   }
 ]

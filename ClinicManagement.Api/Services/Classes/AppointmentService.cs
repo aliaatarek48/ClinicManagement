@@ -4,6 +4,7 @@ using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Entities.Enums;
 using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Features;
+using ClinicManagement.Api.Localization;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Resources;
@@ -34,23 +35,23 @@ public class AppointmentService(
     public async Task<AppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default)
     {
         var doctor = await doctors.GetByIdWithClinicAsync(dto.DoctorId, ct)
-            ?? throw new BadRequestException($"Doctor {dto.DoctorId} does not exist.");
+            ?? throw new BadRequestException(localizer["DoctorNotFound", dto.DoctorId]);
 
         if (!await patients.AnyAsync(p => p.Id == dto.PatientId, ct))
-            throw new BadRequestException($"Patient {dto.PatientId} does not exist.");
+            throw new BadRequestException(localizer["PatientNotFound", dto.PatientId]);
 
         if (!doctor.Clinic.IsActive)                                                          // BR-3
-            Reject($"Clinic '{doctor.Clinic.Name}' is inactive and can't take new bookings.", dto);
+            Reject(localizer["ClinicInactiveForBookings", SupportedCultures.Pick(doctor.Clinic.Name, doctor.Clinic.NameAr)], dto);
 
         if (await holidays.IsPublicHolidayAsync(DateOnly.FromDateTime(dto.StartTime), ct))    // BR-14
-            Reject("The clinic is closed on public holidays.", dto);
+            Reject(localizer["PublicHoliday"], dto);
 
         var end = dto.StartTime.AddMinutes(dto.DurationMinutes);
         if (await appointments.HasDoctorOverlapAsync(dto.DoctorId, dto.StartTime, end, ct))   // BR-12
-            Reject("The doctor already has an appointment at this time.", dto);
+            Reject(localizer["DoctorBusy"], dto);
 
         if (await appointments.HasPatientOverlapAsync(dto.PatientId, dto.StartTime, end, ct)) // BR-13
-            Reject("The patient already has an appointment at this time.", dto);
+            Reject(localizer["PatientBusy"], dto);
 
         var appointment = dto.ToEntity();
         await appointments.AddAsync(appointment, ct);
@@ -92,10 +93,10 @@ public class AppointmentService(
         if (appointment is null) return false;
 
         if (appointment.Status != AppointmentStatus.Scheduled)
-            throw new ConflictException($"The appointment is already {appointment.Status} and can't be cancelled.");
+            throw new ConflictException(localizer["CancelAlreadyFinal", appointment.Status]);
 
         if (appointment.StartTime <= DateTime.Now)
-            throw new ConflictException("The appointment has already started and can't be cancelled.");
+            throw new ConflictException(localizer["CancelAlreadyStarted"]);
 
         appointment.Status = AppointmentStatus.Cancelled;
         await appointments.UpdateAsync(appointment, ct);
@@ -111,10 +112,10 @@ public class AppointmentService(
         if (appointment is null) return false;
 
         if (appointment.Status != AppointmentStatus.Scheduled)
-            RefuseComplete(id, $"the appointment is already {appointment.Status}");
+            RefuseComplete(id, localizer["CompleteAlreadyFinal", appointment.Status]);
 
         if (appointment.StartTime > DateTime.Now)
-            RefuseComplete(id, "the appointment hasn't started yet");
+            RefuseComplete(id, localizer["CompleteNotStarted"]);
 
         appointment.Status = AppointmentStatus.Completed;
         await appointments.UpdateAsync(appointment, ct);
@@ -126,7 +127,7 @@ public class AppointmentService(
     private void RefuseComplete(int id, string reason)
     {
         logger.LogWarning("Complete refused for appointment {AppointmentId}: {Reason}", id, reason);
-        throw new ConflictException($"The appointment can't be completed: {reason}.");
+        throw new ConflictException(reason);
     }
 
     // Logs the rejected booking as a Warning, then throws the 409.

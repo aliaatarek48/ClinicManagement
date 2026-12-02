@@ -11,7 +11,8 @@ public static class PatientMappings
         patient.Phone,
         patient.Email,
         patient.DateOfBirth,
-        patient.Gender.ToString());
+        patient.Gender.ToString(),
+        patient.PreferredLanguage);
 
     public static PatientV2Dto ToV2Dto(this Patient patient) => new(
         patient.Id,
@@ -35,7 +36,8 @@ public static class PatientMappings
         Phone = dto.Phone,
         Email = dto.Email,
         DateOfBirth = dto.DateOfBirth,
-        Gender = dto.Gender
+        Gender = dto.Gender,
+        PreferredLanguage = dto.PreferredLanguage
     };
 
     public static void UpdateFrom(this Patient patient, UpdatePatientDto dto)
@@ -45,5 +47,6 @@ public static class PatientMappings
         patient.Email = dto.Email;
         patient.DateOfBirth = dto.DateOfBirth;
         patient.Gender = dto.Gender;
+        patient.PreferredLanguage = dto.PreferredLanguage;
     }
 }

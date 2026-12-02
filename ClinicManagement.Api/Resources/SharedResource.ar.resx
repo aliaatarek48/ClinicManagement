@@ -22,4 +22,28 @@
   <data name="EmailsDisabled" xml:space="preserve"><value>رسائل المواعيد متوقفة حاليًا.</value></data>
   <data name="PatientHasNoEmail" xml:space="preserve"><value>لا يوجد بريد إلكتروني لهذا المريض.</value></data>
   <data name="AppointmentNotScheduled" xml:space="preserve"><value>يمكن إرسال التأكيد للمواعيد المجدولة فقط.</value></data>
+  <data name="PatientPhoneExists" xml:space="preserve"><value>يوجد مريض برقم الهاتف '{0}' بالفعل.</value></data>
+  <data name="PatientHasAppointments" xml:space="preserve"><value>لا يمكن حذف المريض لأن لديه مواعيد محفوظة في السجل.</value></data>
+  <data name="DoctorNotFound" xml:space="preserve"><value>الطبيب رقم {0} غير موجود.</value></data>
+  <data name="PatientNotFound" xml:space="preserve"><value>المريض رقم {0} غير موجود.</value></data>
+  <data name="ClinicInactiveForBookings" xml:space="preserve"><value>العيادة '{0}' متوقفة ولا تقبل حجوزات جديدة.</value></data>
+  <data name="PublicHoliday" xml:space="preserve"><value>العيادة مغلقة في العطلات الرسمية.</value></data>
+  <data name="DoctorBusy" xml:space="preserve"><value>الطبيب لديه موعد آخر في هذا الوقت.</value></data>
+  <data name="PatientBusy" xml:space="preserve"><value>المريض لديه موعد آخر في هذا الوقت.</value></data>
+  <data name="CancelAlreadyFinal" xml:space="preserve"><value>لا يمكن إلغاء الموعد لأن حالته {0}.</value></data>
+  <data name="CancelAlreadyStarted" xml:space="preserve"><value>لا يمكن إلغاء الموعد لأنه بدأ بالفعل.</value></data>
+  <data name="CompleteAlreadyFinal" xml:space="preserve"><value>لا يمكن إنهاء الموعد لأن حالته {0}.</value></data>
+  <data name="CompleteNotStarted" xml:space="preserve"><value>لا يمكن إنهاء الموعد لأنه لم يبدأ بعد.</value></data>
+  <data name="DateOfBirthFuture" xml:space="preserve"><value>تاريخ الميلاد لا يمكن أن يكون في المستقبل.</value></data>
+  <data name="StartInFuture" xml:space="preserve"><value>يجب أن يكون موعد البداية في المستقبل.</value></data>
+  <data name="DurationAllowed" xml:space="preserve"><value>يجب أن تكون المدة 15 أو 30 أو 45 أو 60 دقيقة.</value></data>
+  <data name="InvalidLanguage" xml:space="preserve"><value>اللغة المفضلة يجب أن تكون 'en' أو 'ar'.</value></data>
+  <data name="EmailConfirmationSubject" xml:space="preserve"><value>تم تأكيد موعدك</value></data>
+  <data name="EmailConfirmationTitle" xml:space="preserve"><value>تم تأكيد الموعد</value></data>
+  <data name="EmailConfirmationNote" xml:space="preserve"><value>نتطلع لرؤيتك.</value></data>
+  <data name="EmailReminderSubject" xml:space="preserve"><value>تذكير: موعدك غدًا</value></data>
+  <data name="EmailReminderTitle" xml:space="preserve"><value>نراك غدًا</value></data>
+  <data name="EmailReminderNote" xml:space="preserve"><value>إذا لم تتمكن من الحضور، يرجى الاتصال بالعيادة للإلغاء.</value></data>
+  <data name="EmailGreeting" xml:space="preserve"><value>مرحبًا {0}،</value></data>
+  <data name="EmailWhen" xml:space="preserve"><value>{0} الساعة {1}</value></data>
 </root>

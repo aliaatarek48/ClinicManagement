@@ -6,4 +6,5 @@ public record PatientDto(
     string Phone,
     string? Email,
     DateOnly DateOfBirth,
-    string Gender);
+    string Gender,
+    string PreferredLanguage);

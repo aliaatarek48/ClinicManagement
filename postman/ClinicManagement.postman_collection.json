@@ -1643,7 +1643,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Sara Mohamed\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\"\n}",
+              "raw": "{\n  \"fullName\": \"Sara Mohamed\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\",\n  \"preferredLanguage\": \"en\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1735,7 +1735,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Other\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\"\n}",
+              "raw": "{\n  \"fullName\": \"Other\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\",\n  \"preferredLanguage\": \"en\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1788,7 +1788,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Sara M. Ali\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\"\n}",
+              "raw": "{\n  \"fullName\": \"Sara M. Ali\",\n  \"phone\": \"01000000001\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\",\n  \"preferredLanguage\": \"en\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2765,6 +2765,63 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 202\", () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient conflict \u2014 Arabic message (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sara Mohamed\",\n  \"phone\": \"01023456701\",\n  \"email\": \"sara.mohamed@mail.com\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"gender\": \"Female\",\n  \"preferredLanguage\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Arabic detail\", () => pm.expect(pm.response.json().detail).to.match(/[\\u0600-\\u06FF]/));"
                 ]
               }
             }
