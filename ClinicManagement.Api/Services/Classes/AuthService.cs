@@ -2,9 +2,11 @@ using ClinicManagement.Api.DTOs.Auth;
 using ClinicManagement.Api.Entities.Identity;
 using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Resources;
 using ClinicManagement.Api.Services.Interfaces;
 using ClinicManagement.Api.Settings;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
 namespace ClinicManagement.Api.Services.Classes;
@@ -14,6 +16,7 @@ public class AuthService(
     ITokenService tokens,
     IRefreshTokenRepository refreshTokens,
     IOptions<JwtSettings> jwtOptions,
+    IStringLocalizer<SharedResource> localizer,
     ILogger<AuthService> logger) : IAuthService
 {
     private readonly JwtSettings _jwt = jwtOptions.Value;
@@ -26,7 +29,7 @@ public class AuthService(
         if (user is null || !await users.CheckPasswordAsync(user, dto.Password))
         {
             logger.LogWarning("Failed login for {Email}", dto.Email);
-            throw new AppException("Invalid email or password.", StatusCodes.Status401Unauthorized);
+            throw new AppException(localizer["InvalidCredentials"], StatusCodes.Status401Unauthorized);
         }
 
         return await IssueTokensAsync(user);
@@ -38,7 +41,7 @@ public class AuthService(
         var stored = await refreshTokens.FirstOrDefaultAsync(t => t.Token == dto.RefreshToken);
 
         if (stored is null || !stored.IsActive)   // unknown, expired or revoked: the same answer
-            throw new AppException("Invalid refresh token.", StatusCodes.Status401Unauthorized);
+            throw new AppException(localizer["InvalidRefreshToken"], StatusCodes.Status401Unauthorized);
 
         stored.RevokedAt = DateTime.UtcNow;
         await refreshTokens.UpdateAsync(stored);
@@ -90,7 +93,7 @@ public class AuthService(
     public async Task<UserDto> RegisterAsync(RegisterDto dto)
     {
         if (await users.FindByEmailAsync(dto.Email) is not null)
-            throw new ConflictException($"A staff account with the email '{dto.Email}' already exists.");
+            throw new ConflictException(localizer["StaffEmailExists", dto.Email]);
 
         var user = new ApplicationUser { UserName = dto.Email, Email = dto.Email, FullName = dto.FullName };
 

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ClinicNameExists" xml:space="preserve"><value>A clinic named '{0}' already exists.</value></data>
+  <data name="ClinicArabicNameExists" xml:space="preserve"><value>A clinic with the Arabic name '{0}' already exists.</value></data>
+  <data name="ClinicHasDoctors" xml:space="preserve"><value>Clinic '{0}' still has doctors. Deactivate it instead.</value></data>
+  <data name="ClinicNotFound" xml:space="preserve"><value>Clinic {0} does not exist.</value></data>
+  <data name="ClinicInactiveForDoctors" xml:space="preserve"><value>Clinic '{0}' is inactive and can't take new doctors.</value></data>
+  <data name="DoctorEmailExists" xml:space="preserve"><value>A doctor with the email '{0}' already exists.</value></data>
+  <data name="DoctorPhoneExists" xml:space="preserve"><value>A doctor with the phone '{0}' already exists.</value></data>
+  <data name="DoctorHasUpcomingAppointments" xml:space="preserve"><value>The doctor has upcoming appointments and can't be removed.</value></data>
+  <data name="DoctorHasHistory" xml:space="preserve"><value>The doctor has past appointments that are kept as history.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Invalid email or password.</value></data>
+  <data name="InvalidRefreshToken" xml:space="preserve"><value>Invalid refresh token.</value></data>
+  <data name="StaffEmailExists" xml:space="preserve"><value>A staff account with the email '{0}' already exists.</value></data>
+  <data name="InvalidRole" xml:space="preserve"><value>Role must be one of: {0}.</value></data>
+  <data name="InvalidLandline" xml:space="preserve"><value>Enter a valid phone number with its area code, e.g. 0223456701.</value></data>
+  <data name="InvalidMobile" xml:space="preserve"><value>Enter a valid Egyptian mobile number.</value></data>
+  <data name="EmailsDisabled" xml:space="preserve"><value>Appointment emails are turned off.</value></data>
+  <data name="PatientHasNoEmail" xml:space="preserve"><value>The patient has no email address.</value></data>
+  <data name="AppointmentNotScheduled" xml:space="preserve"><value>Only a Scheduled appointment can get a confirmation.</value></data>
+</root>

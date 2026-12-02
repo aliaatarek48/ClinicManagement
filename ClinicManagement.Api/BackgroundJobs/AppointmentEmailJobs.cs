@@ -1,7 +1,9 @@
+using ClinicManagement.Api.Features;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Classes;
 using ClinicManagement.Api.Services.Interfaces;
 using Hangfire;
+using Microsoft.FeatureManagement;
 
 namespace ClinicManagement.Api.BackgroundJobs;
 
@@ -11,6 +13,7 @@ public class AppointmentEmailJobs(
     IAppointmentRepository appointments,
     IEmailService emailService,
     IBackgroundJobClient backgroundJobs,
+    IFeatureManager features,
     ILogger<AppointmentEmailJobs> logger)
 {
     // FR-S4: queued by AppointmentService right after a booking (fire-and-forget).
@@ -28,6 +31,13 @@ public class AppointmentEmailJobs(
     // FR-S3: a recurring job. It queues one reminder job per appointment that starts tomorrow.
     public async Task QueueRemindersAsync(CancellationToken ct)
     {
+        // Flag off: queue nothing and mark nothing, so the reminders go out once it's back on.
+        if (!await features.IsEnabledAsync(FeatureFlags.AppointmentEmails))
+        {
+            logger.LogInformation("Appointment emails are turned off — no reminders queued");
+            return;
+        }
+
         var tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
         var due = await appointments.GetDueRemindersAsync(tomorrow, ct);
 

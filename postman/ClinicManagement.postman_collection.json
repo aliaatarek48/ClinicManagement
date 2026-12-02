@@ -581,7 +581,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Neurology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\"\n}",
+              "raw": "{\n  \"name\": \"Neurology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -635,7 +635,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Neurology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223000000\"\n}",
+              "raw": "{\n  \"name\": \"Neurology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223000000\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -855,7 +855,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cardiology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\"\n}",
+              "raw": "{\n  \"name\": \"Cardiology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -998,7 +998,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Forbidden\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\"\n}",
+              "raw": "{\n  \"name\": \"Forbidden\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1050,7 +1050,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Anonymous\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\"\n}",
+              "raw": "{\n  \"name\": \"Anonymous\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1196,7 +1196,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01098765432\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 1\n}",
+              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01098765432\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 1,\n  \"fullNameAr\": \"\\u062f. \\u0623\\u062d\\u0645\\u062f \\u0639\\u0644\\u064a\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1249,7 +1249,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"x@clinic.com\",\n  \"phone\": \"01011111111\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 99\n}",
+              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"x@clinic.com\",\n  \"phone\": \"01011111111\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 99,\n  \"fullNameAr\": \"\\u062f. \\u0623\\u062d\\u0645\\u062f \\u0639\\u0644\\u064a\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1301,7 +1301,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01011111112\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 1\n}",
+              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01011111112\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 6,\n  \"clinicId\": 1,\n  \"fullNameAr\": \"\\u062f. \\u0623\\u062d\\u0645\\u062f \\u0639\\u0644\\u064a\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1354,7 +1354,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01098765432\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 7,\n  \"clinicId\": 1\n}",
+              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"ahmed.ali@clinic.com\",\n  \"phone\": \"01098765432\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 7,\n  \"clinicId\": 1,\n  \"fullNameAr\": \"\\u062f. \\u0623\\u062d\\u0645\\u062f \\u0639\\u0644\\u064a\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1406,7 +1406,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"x@\",\n  \"phone\": \"123\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 90,\n  \"clinicId\": 1\n}",
+              "raw": "{\n  \"fullName\": \"Dr. Ahmed Ali\",\n  \"email\": \"x@\",\n  \"phone\": \"123\",\n  \"title\": \"Specialist\",\n  \"yearsOfExperience\": 90,\n  \"clinicId\": 1,\n  \"fullNameAr\": \"\\u062f. \\u0623\\u062d\\u0645\\u062f \\u0639\\u0644\\u064a\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2533,6 +2533,238 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Localization & flags",
+      "item": [
+        {
+          "name": "Clinics in Arabic (header)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clinics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clinics"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Arabic name\", () => pm.expect(pm.response.json()[0].name).to.match(/[\\u0600-\\u06FF]/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clinics in Arabic (query string)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clinics?culture=ar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clinics"
+              ],
+              "query": [
+                {
+                  "key": "culture",
+                  "value": "ar"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate clinic \u2014 Arabic message (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clinics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clinics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cardiology\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"0223456706\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Arabic detail\", () => pm.expect(pm.response.json().detail).to.match(/[\\u0600-\\u06FF]/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation in Arabic (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clinics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clinics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"specialty\": \"Brain and nerves\",\n  \"location\": \"Building D, Floor 2\",\n  \"phone\": \"abc\",\n  \"nameAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\",\n  \"specialtyAr\": \"\\u0627\\u0644\\u0645\\u062e \\u0648\\u0627\\u0644\\u0623\\u0639\\u0635\\u0627\\u0628\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend confirmation (flag on)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/5/resend-confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "5",
+                "resend-confirmation"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 202\", () => pm.response.to.have.status(202));"
                 ]
               }
             }

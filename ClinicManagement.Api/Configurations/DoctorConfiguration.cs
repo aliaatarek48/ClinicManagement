@@ -9,6 +9,7 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
     public void Configure(EntityTypeBuilder<Doctor> builder)
     {
         builder.Property(d => d.FullName).IsRequired().HasMaxLength(100);
+        builder.Property(d => d.FullNameAr).IsRequired().HasMaxLength(100);
 
         builder.Property(d => d.Email).IsRequired().HasMaxLength(100);
         builder.HasIndex(d => d.Email).IsUnique();

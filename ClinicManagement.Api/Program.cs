@@ -9,6 +9,7 @@ using ClinicManagement.Api.Contexts;
 using ClinicManagement.Api.Entities.Identity;
 using ClinicManagement.Api.Exceptions;
 using ClinicManagement.Api.HealthChecks;
+using ClinicManagement.Api.Localization;
 using ClinicManagement.Api.Repositories.Classes;
 using ClinicManagement.Api.Repositories.Interfaces;
 using ClinicManagement.Api.Services.Classes;
@@ -27,6 +28,7 @@ using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using Microsoft.FeatureManagement;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -164,6 +166,16 @@ builder.Services.AddRateLimiter(o =>
 
 #endregion
 
+#region Localization & feature flags
+
+// IStringLocalizer<T> + .resx files; the request's culture comes from ?culture= or Accept-Language
+builder.Services.AddLocalization();
+
+// Reads the "FeatureManagement" section; changes apply while the app runs (appsettings reloads on change)
+builder.Services.AddFeatureManagement();
+
+#endregion
+
 #region Caching & versioning
 
 builder.Services.AddMemoryCache();
@@ -208,6 +220,12 @@ await app.MigrateAndSeedAsync();
 #region Pipeline
 
 app.UseExceptionHandler();   // first: catches errors from everything after it
+
+// Sets CultureInfo.CurrentCulture / CurrentUICulture for this request: en (default) or ar
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture(SupportedCultures.English)
+    .AddSupportedCultures(SupportedCultures.All)
+    .AddSupportedUICultures(SupportedCultures.All));
 
 if (app.Environment.IsDevelopment())
 {

@@ -1,10 +1,14 @@
 using ClinicManagement.Api.DTOs.Doctors;
 using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.Localization;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Resources;
 using ClinicManagement.Api.Services.Interfaces;
+using System.Globalization;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagement.Api.Services.Classes;
 
@@ -13,13 +17,21 @@ public class DoctorService(
     IGenericRepository<Clinic> clinics,
     IAppointmentRepository appointments,
     IMemoryCache cache,
+    IStringLocalizer<SharedResource> localizer,
     ILogger<DoctorService> logger) : IDoctorService
 {
-    public const string DoctorsKey = "doctors:all";   // ClinicService also clears it (clinic names)
+    private static string DoctorsKey(string culture) => $"doctors:all:{culture}";
+
+    // ClinicService calls it too: doctors show the clinic's name.
+    public static void ClearCache(IMemoryCache cache)
+    {
+        foreach (var culture in SupportedCultures.All)
+            cache.Remove(DoctorsKey(culture));
+    }
 
     public async Task<IEnumerable<DoctorDto>> GetAllAsync(CancellationToken ct = default)
     {
-        if (cache.TryGetValue(DoctorsKey, out List<DoctorDto>? cached))
+        if (cache.TryGetValue(DoctorsKey(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName), out List<DoctorDto>? cached))
         {
             logger.LogDebug("Doctor list cache hit");
             return cached!;
@@ -27,7 +39,7 @@ public class DoctorService(
 
         logger.LogDebug("Doctor list cache miss");
         var list = (await doctors.GetAllWithClinicAsync(ct)).Select(d => d.ToDto()).ToList();
-        cache.Set(DoctorsKey, list, TimeSpan.FromMinutes(10));
+        cache.Set(DoctorsKey(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName), list, TimeSpan.FromMinutes(10));
         return list;
     }
 
@@ -57,7 +69,7 @@ public class DoctorService(
 
         var doctor = dto.ToEntity();
         await doctors.AddAsync(doctor, ct);
-        cache.Remove(DoctorsKey);
+        ClearCache(cache);
 
         return (await doctors.GetByIdWithClinicAsync(doctor.Id, ct))!.ToDto();
     }
@@ -74,7 +86,7 @@ public class DoctorService(
 
         doctor.UpdateFrom(dto);
         await doctors.UpdateAsync(doctor, ct);
-        cache.Remove(DoctorsKey);
+        ClearCache(cache);
         return true;
     }
 
@@ -84,31 +96,31 @@ public class DoctorService(
         if (doctor is null) return false;
 
         if (await appointments.HasUpcomingForDoctorAsync(id, DateTime.Now, ct))        // BR-6
-            throw new ConflictException("The doctor has upcoming appointments and can't be removed.");
+            throw new ConflictException(localizer["DoctorHasUpcomingAppointments"]);
 
         if (await appointments.AnyAsync(a => a.DoctorId == id, ct))
-            throw new ConflictException("The doctor has past appointments that are kept as history.");
+            throw new ConflictException(localizer["DoctorHasHistory"]);
 
         await doctors.DeleteAsync(doctor, ct);
-        cache.Remove(DoctorsKey);
+        ClearCache(cache);
         return true;
     }
 
     private async Task EnsureClinicCanTakeDoctorsAsync(int clinicId, CancellationToken ct)
     {
         var clinic = await clinics.GetByIdAsync(clinicId, ct)
-            ?? throw new BadRequestException($"Clinic {clinicId} does not exist.");
+            ?? throw new BadRequestException(localizer["ClinicNotFound", clinicId]);
 
         if (!clinic.IsActive)
-            throw new ConflictException($"Clinic '{clinic.Name}' is inactive and can't take new doctors.");
+            throw new ConflictException(localizer["ClinicInactiveForDoctors", SupportedCultures.Pick(clinic.Name, clinic.NameAr)]);
     }
 
     private async Task EnsureUniqueContactAsync(string email, string phone, int? excludeId, CancellationToken ct)
     {
         if (await doctors.AnyAsync(d => d.Email == email && d.Id != excludeId, ct))
-            throw new ConflictException($"A doctor with the email '{email}' already exists.");
+            throw new ConflictException(localizer["DoctorEmailExists", email]);
 
         if (await doctors.AnyAsync(d => d.Phone == phone && d.Id != excludeId, ct))
-            throw new ConflictException($"A doctor with the phone '{phone}' already exists.");
+            throw new ConflictException(localizer["DoctorPhoneExists", phone]);
     }
 }

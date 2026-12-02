@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ClinicNameExists" xml:space="preserve"><value>توجد عيادة بالاسم '{0}' بالفعل.</value></data>
+  <data name="ClinicArabicNameExists" xml:space="preserve"><value>توجد عيادة بالاسم العربي '{0}' بالفعل.</value></data>
+  <data name="ClinicHasDoctors" xml:space="preserve"><value>العيادة '{0}' بها أطباء. أوقِفها بدلًا من حذفها.</value></data>
+  <data name="ClinicNotFound" xml:space="preserve"><value>العيادة رقم {0} غير موجودة.</value></data>
+  <data name="ClinicInactiveForDoctors" xml:space="preserve"><value>العيادة '{0}' متوقفة ولا يمكن إضافة أطباء إليها.</value></data>
+  <data name="DoctorEmailExists" xml:space="preserve"><value>يوجد طبيب بالبريد الإلكتروني '{0}' بالفعل.</value></data>
+  <data name="DoctorPhoneExists" xml:space="preserve"><value>يوجد طبيب برقم الهاتف '{0}' بالفعل.</value></data>
+  <data name="DoctorHasUpcomingAppointments" xml:space="preserve"><value>لا يمكن حذف الطبيب لأن لديه مواعيد قادمة.</value></data>
+  <data name="DoctorHasHistory" xml:space="preserve"><value>لا يمكن حذف الطبيب لأن لديه مواعيد سابقة محفوظة في السجل.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+  <data name="InvalidRefreshToken" xml:space="preserve"><value>رمز التحديث غير صالح.</value></data>
+  <data name="StaffEmailExists" xml:space="preserve"><value>يوجد حساب موظف بالبريد الإلكتروني '{0}' بالفعل.</value></data>
+  <data name="InvalidRole" xml:space="preserve"><value>يجب أن يكون الدور أحد القيم: {0}.</value></data>
+  <data name="InvalidLandline" xml:space="preserve"><value>أدخل رقم هاتف صحيحًا مع كود المنطقة، مثل 0223456701.</value></data>
+  <data name="InvalidMobile" xml:space="preserve"><value>أدخل رقم موبايل مصريًا صحيحًا.</value></data>
+  <data name="EmailsDisabled" xml:space="preserve"><value>رسائل المواعيد متوقفة حاليًا.</value></data>
+  <data name="PatientHasNoEmail" xml:space="preserve"><value>لا يوجد بريد إلكتروني لهذا المريض.</value></data>
+  <data name="AppointmentNotScheduled" xml:space="preserve"><value>يمكن إرسال التأكيد للمواعيد المجدولة فقط.</value></data>
+</root>

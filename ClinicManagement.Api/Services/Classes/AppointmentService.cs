@@ -3,10 +3,14 @@ using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.Entities;
 using ClinicManagement.Api.Entities.Enums;
 using ClinicManagement.Api.Exceptions;
+using ClinicManagement.Api.Features;
 using ClinicManagement.Api.Mappings;
 using ClinicManagement.Api.Repositories.Interfaces;
+using ClinicManagement.Api.Resources;
 using ClinicManagement.Api.Services.Interfaces;
 using Hangfire;
+using Microsoft.Extensions.Localization;
+using Microsoft.FeatureManagement;
 
 namespace ClinicManagement.Api.Services.Classes;
 
@@ -16,6 +20,8 @@ public class AppointmentService(
     IGenericRepository<Patient> patients,
     IHolidayService holidays,
     IBackgroundJobClient backgroundJobs,
+    IFeatureManager features,
+    IStringLocalizer<SharedResource> localizer,
     ILogger<AppointmentService> logger) : IAppointmentService
 {
     public async Task<IEnumerable<AppointmentDto>> SearchAsync(AppointmentQueryParameters query, CancellationToken ct = default)
@@ -55,10 +61,28 @@ public class AppointmentService(
         var booked = (await appointments.GetByIdWithDetailsAsync(appointment.Id, ct))!;
 
         // FR-S4: only queue the job — the request never waits for SMTP (NFR-13).
-        if (!string.IsNullOrWhiteSpace(booked.Patient.Email))
+        // NFR-14: the flag can switch emails off without a release.
+        if (!string.IsNullOrWhiteSpace(booked.Patient.Email)
+            && await features.IsEnabledAsync(FeatureFlags.AppointmentEmails))
             backgroundJobs.Enqueue<AppointmentEmailJobs>(j => j.SendConfirmationAsync(booked.Id, CancellationToken.None));
 
         return booked.ToDto();
+    }
+
+    // Staff can resend a confirmation (e.g. the patient deleted it). Only reachable while the flag is on.
+    public async Task<bool> ResendConfirmationAsync(int id, CancellationToken ct = default)
+    {
+        var appointment = await appointments.GetByIdWithDetailsAsync(id, ct);
+        if (appointment is null) return false;
+
+        if (appointment.Status != AppointmentStatus.Scheduled)
+            throw new ConflictException(localizer["AppointmentNotScheduled"]);
+
+        if (string.IsNullOrWhiteSpace(appointment.Patient.Email))
+            throw new ConflictException(localizer["PatientHasNoEmail"]);
+
+        backgroundJobs.Enqueue<AppointmentEmailJobs>(j => j.SendConfirmationAsync(id, CancellationToken.None));
+        return true;
     }
 
     // BR-15: only a Scheduled appointment, and only before it starts.

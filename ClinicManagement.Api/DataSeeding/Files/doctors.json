@@ -1,6 +1,7 @@
 [
   {
     "fullName": "Dr. Omar Nabil",
+    "fullNameAr": "د. عمر نبيل",
     "email": "omar.nabil@clinic.com",
     "phone": "01012345601",
     "title": "Consultant",
@@ -9,6 +10,7 @@
   },
   {
     "fullName": "Dr. Mona Hassan",
+    "fullNameAr": "د. منى حسن",
     "email": "mona.hassan@clinic.com",
     "phone": "01012345602",
     "title": "Specialist",
@@ -17,6 +19,7 @@
   },
   {
     "fullName": "Dr. Karim Adel",
+    "fullNameAr": "د. كريم عادل",
     "email": "karim.adel@clinic.com",
     "phone": "01112345603",
     "title": "Consultant",
@@ -25,6 +28,7 @@
   },
   {
     "fullName": "Dr. Salma Fathy",
+    "fullNameAr": "د. سلمى فتحي",
     "email": "salma.fathy@clinic.com",
     "phone": "01112345604",
     "title": "Resident",
@@ -33,6 +37,7 @@
   },
   {
     "fullName": "Dr. Youssef Samir",
+    "fullNameAr": "د. يوسف سمير",
     "email": "youssef.samir@clinic.com",
     "phone": "01212345605",
     "title": "Specialist",
@@ -41,6 +46,7 @@
   },
   {
     "fullName": "Dr. Nour Ibrahim",
+    "fullNameAr": "د. نور إبراهيم",
     "email": "nour.ibrahim@clinic.com",
     "phone": "01212345606",
     "title": "Consultant",
@@ -49,6 +55,7 @@
   },
   {
     "fullName": "Dr. Hany Mostafa",
+    "fullNameAr": "د. هاني مصطفى",
     "email": "hany.mostafa@clinic.com",
     "phone": "01512345607",
     "title": "Specialist",
@@ -57,6 +64,7 @@
   },
   {
     "fullName": "Dr. Laila Mahmoud",
+    "fullNameAr": "د. ليلى محمود",
     "email": "laila.mahmoud@clinic.com",
     "phone": "01512345608",
     "title": "Resident",

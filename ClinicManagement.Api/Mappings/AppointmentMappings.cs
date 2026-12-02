@@ -1,5 +1,6 @@
 using ClinicManagement.Api.DTOs.Appointments;
 using ClinicManagement.Api.Entities;
+using ClinicManagement.Api.Localization;
 
 namespace ClinicManagement.Api.Mappings;
 
@@ -11,8 +12,8 @@ public static class AppointmentMappings
         a.PatientId,
         a.Patient.FullName,
         a.DoctorId,
-        a.Doctor.FullName,
-        a.Doctor.Clinic.Name,
+        SupportedCultures.Pick(a.Doctor.FullName, a.Doctor.FullNameAr),
+        SupportedCultures.Pick(a.Doctor.Clinic.Name, a.Doctor.Clinic.NameAr),
         a.StartTime,
         a.EndTime,
         a.Reason,
